@@ -25,7 +25,7 @@ export function TagInput({ label, value, onChange }: { label: string; value: str
               type="button"
               aria-label={`Remove ${tag}`}
               onClick={() => onChange(value.filter((t) => t !== tag))}
-              className="inline-flex h-[22px] w-[22px] items-center justify-center rounded text-faint hover:text-ink"
+              className="inline-flex h-[22px] w-[22px] items-center justify-center rounded text-faint transition-colors duration-200 ease-[cubic-bezier(.22,1,.36,1)] hover:bg-bg hover:text-ink"
             >
               ×
             </button>

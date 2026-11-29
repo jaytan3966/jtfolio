@@ -21,9 +21,9 @@ export async function api<T = unknown>(method: string, url: string, body?: unkno
 }
 
 export const inputClass =
-  "h-[42px] w-full rounded-lg border border-rule-strong bg-bg px-3 text-[15px] text-ink outline-none transition-colors focus:border-ink disabled:opacity-50";
+  "h-[42px] w-full rounded-lg border border-rule-strong bg-bg px-3 text-[15px] text-ink outline-none transition-colors duration-200 ease-[cubic-bezier(.22,1,.36,1)] hover:border-faint focus:border-ink disabled:opacity-50";
 export const textareaClass =
-  "w-full resize-y rounded-lg border border-rule-strong bg-bg px-3 py-2.5 text-[15px] leading-relaxed text-ink outline-none transition-colors focus:border-ink";
+  "w-full resize-y rounded-lg border border-rule-strong bg-bg px-3 py-2.5 text-[15px] leading-relaxed text-ink outline-none transition-colors duration-200 ease-[cubic-bezier(.22,1,.36,1)] hover:border-faint focus:border-ink";
 
 export function Field({
   label,
@@ -53,16 +53,16 @@ export function Button({
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" | "danger" }) {
   const styles = {
-    primary: "bg-ink text-on-ink",
+    primary: "hover-lift bg-ink text-on-ink",
     secondary: "border border-rule-strong text-ink hover:bg-chip",
     ghost: "text-muted hover:text-ink",
-    danger: "text-danger hover:underline",
+    danger: "text-danger underline decoration-transparent underline-offset-4 hover:decoration-current",
   }[variant];
   return (
     <button
       type="button"
       {...props}
-      className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg px-3.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${styles} ${className}`}
+      className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg px-3.5 text-sm font-medium transition-[color,background-color,border-color,text-decoration-color,opacity] duration-200 ease-[cubic-bezier(.22,1,.36,1)] disabled:cursor-not-allowed disabled:opacity-40 ${styles} ${className}`}
     />
   );
 }
@@ -86,14 +86,15 @@ export function Switch({
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative h-6 w-10 flex-none rounded-full transition-colors disabled:opacity-50 ${
+      className={`relative h-6 w-10 flex-none rounded-full transition-colors duration-200 ease-[cubic-bezier(.22,1,.36,1)] disabled:opacity-50 ${
         checked ? "bg-ok-bar" : "bg-rule-strong"
       }`}
     >
       <span
         aria-hidden="true"
-        className={`absolute top-[3px] h-[18px] w-[18px] rounded-full bg-white transition-[left] ${
-          checked ? "left-[19px]" : "left-[3px]"
+        // Slides with translate (no layout work), so it stays smooth.
+        className={`absolute left-[3px] top-[3px] h-[18px] w-[18px] rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.25)] transition-[translate] duration-200 ease-[cubic-bezier(.22,1,.36,1)] ${
+          checked ? "translate-x-4" : "translate-x-0"
         }`}
       />
     </button>
@@ -111,9 +112,12 @@ export function SaveStatus({ dirty, state }: { dirty: boolean; state: SaveState 
   else if (dirty) [text, tone] = ["Unsaved changes", "text-warn-text"];
   else if (state.kind === "saved") text = "Published just now";
   return (
-    <span role="status" className={`inline-flex items-center gap-2 font-mono text-xs ${tone}`}>
+    <span role="status" className={`inline-flex items-center gap-2 font-mono text-xs transition-colors duration-200 ${tone}`}>
       <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-current" />
-      {text}
+      {/* Keyed on the text so each new status fades in instead of swapping. */}
+      <span key={text} className="fade-rise">
+        {text}
+      </span>
     </span>
   );
 }

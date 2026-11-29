@@ -56,8 +56,8 @@ export function AdminShell({
               type="button"
               onClick={() => pick(s.id)}
               aria-current={section === s.id ? "page" : undefined}
-              className={`flex min-h-10 flex-none items-center justify-between gap-3 rounded-lg px-2.5 text-left text-sm ${
-                section === s.id ? "bg-chip font-medium text-ink" : "text-muted hover:text-ink"
+              className={`flex min-h-10 flex-none items-center justify-between gap-3 rounded-lg px-2.5 text-left text-sm transition-colors duration-200 ease-[cubic-bezier(.22,1,.36,1)] ${
+                section === s.id ? "bg-chip font-medium text-ink" : "text-muted hover:bg-chip/50 hover:text-ink"
               }`}
             >
               <span>{s.label}</span>
@@ -69,12 +69,12 @@ export function AdminShell({
           <a
             href="/"
             target="_blank"
-            className="flex min-h-10 items-center justify-between rounded-lg px-2.5 text-sm text-muted hover:text-ink"
+            className="arrow-nudge flex min-h-10 items-center justify-between rounded-lg px-2.5 text-sm text-muted transition-colors duration-200 ease-[cubic-bezier(.22,1,.36,1)] hover:bg-chip/50 hover:text-ink"
           >
             View site <ArrowUpRightIcon />
           </a>
           <form action={logoutAction}>
-            <button type="submit" className="flex min-h-10 w-full items-center rounded-lg px-2.5 text-left text-sm text-muted hover:text-ink">
+            <button type="submit" className="flex min-h-10 w-full items-center rounded-lg px-2.5 text-left text-sm text-muted transition-colors duration-200 ease-[cubic-bezier(.22,1,.36,1)] hover:bg-chip/50 hover:text-ink">
               Sign out
             </button>
           </form>
@@ -83,7 +83,8 @@ export function AdminShell({
       <main className="min-w-0 flex-[999_1_560px] px-4 pb-12 pt-5 sm:px-10 sm:pt-7">
         {/* Every panel stays mounted so switching sections never drops unsaved edits. */}
         {SECTIONS.map((s) => (
-          <div key={s.id} hidden={s.id !== section}>
+          // fade-rise replays each time a panel is un-hidden, so switching sections eases in.
+          <div key={s.id} hidden={s.id !== section} className="fade-rise">
             {panels[s.id]}
           </div>
         ))}
