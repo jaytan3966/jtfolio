@@ -1,99 +1,46 @@
 "use client";
 import { useActionState } from "react";
-import { useTheme } from "@/app/context/themecontext";
 import { loginAction, type LoginState } from "./actions";
 
+const input =
+  "h-11 w-full rounded-lg border border-rule-strong bg-bg px-3 text-[15px] text-ink outline-none transition-colors focus:border-ink";
+
 export default function AdminLoginPage() {
-    const { isDarkMode } = useTheme();
-    const [state, formAction, pending] = useActionState<LoginState, FormData>(
-        loginAction,
-        undefined,
-    );
+  const [state, formAction, pending] = useActionState<LoginState, FormData>(loginAction, undefined);
 
-    const inputBase =
-        "focus:outline-none px-3 py-2 mt-2 w-full box-border border-2 bg-transparent transition-colors duration-300";
-    const inputTheme = isDarkMode
-        ? "border-white/40 focus:border-white text-white placeholder:text-gray-500"
-        : "border-black/40 focus:border-black text-black placeholder:text-gray-400";
-    const panelBg = isDarkMode ? "bg-black text-white" : "bg-white text-black";
-    const panelBorder = isDarkMode ? "border-white" : "border-black";
+  return (
+    <main className="flex min-h-screen items-center justify-center p-4 text-ink">
+      <div className="w-full max-w-sm rounded-xl border border-rule bg-card p-7 shadow-card">
+        <div className="flex items-center gap-2.5 font-mono text-[13px] text-muted">
+          <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[2px] bg-ok-bar" />
+          jt / admin
+        </div>
+        <h1 className="mt-5 text-2xl font-semibold tracking-[-0.02em]">Sign in</h1>
+        <p className="mt-1 text-sm text-muted">Edit the content on your site.</p>
 
-    return (
-        <main
-            className={`min-h-screen flex items-center justify-center p-4 font-mono ${
-                isDarkMode ? "bg-black text-white" : "bg-gray-100 text-black"
-            } transition-colors duration-500`}
-        >
-            <div
-                className={`w-full max-w-md ${panelBg} border-4 ${panelBorder} rounded-sm shadow-2xl p-6`}
-            >
-                <h1 className="text-3xl font-bold">{"> Admin"}</h1>
-                <p
-                    className={`mt-1 text-sm ${
-                        isDarkMode ? "text-gray-400" : "text-gray-600"
-                    }`}
-                >
-                    Sign in to edit experiences and courses.
-                </p>
-
-                <form action={formAction} className="mt-4">
-                    <div className="my-4 flex flex-col">
-                        <label
-                            htmlFor="username"
-                            className="text-sm font-bold uppercase tracking-wide"
-                        >
-                            username
-                        </label>
-                        <input
-                            id="username"
-                            name="username"
-                            type="text"
-                            autoComplete="username"
-                            required
-                            className={`${inputBase} ${inputTheme}`}
-                        />
-                    </div>
-
-                    <div className="my-4 flex flex-col">
-                        <label
-                            htmlFor="password"
-                            className="text-sm font-bold uppercase tracking-wide"
-                        >
-                            password
-                        </label>
-                        <input
-                            id="password"
-                            name="password"
-                            type="password"
-                            autoComplete="current-password"
-                            required
-                            className={`${inputBase} ${inputTheme}`}
-                        />
-                    </div>
-
-                    {state?.error && (
-                        <div
-                            className={`my-3 text-sm ${
-                                isDarkMode ? "text-red-400" : "text-red-600"
-                            }`}
-                        >
-                            {state.error}
-                        </div>
-                    )}
-
-                    <button
-                        type="submit"
-                        disabled={pending}
-                        className={`mt-2 w-full font-bold py-3 box-border border-2 transition-all duration-300 ${
-                            isDarkMode
-                                ? "border-white hover:bg-white hover:text-black"
-                                : "border-black hover:bg-black hover:text-white"
-                        } disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer`}
-                    >
-                        {pending ? "SIGNING IN..." : "SIGN IN"}
-                    </button>
-                </form>
-            </div>
-        </main>
-    );
+        <form action={formAction} className="mt-6 flex flex-col gap-4">
+          <label className="flex flex-col gap-1.5 text-[13px] font-medium text-muted">
+            Username
+            <input name="username" type="text" autoComplete="username" required className={input} />
+          </label>
+          <label className="flex flex-col gap-1.5 text-[13px] font-medium text-muted">
+            Password
+            <input name="password" type="password" autoComplete="current-password" required className={input} />
+          </label>
+          {state?.error && (
+            <p role="alert" className="text-sm text-danger">
+              {state.error}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={pending}
+            className="mt-1 h-11 rounded-lg bg-ink text-sm font-medium text-on-ink disabled:opacity-50"
+          >
+            {pending ? "Signing in…" : "Sign in"}
+          </button>
+        </form>
+      </div>
+    </main>
+  );
 }

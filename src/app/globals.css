@@ -1,61 +1,422 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --animate-pulse: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
+/* Tailwind's `dark:` variant follows the app theme, not the OS setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-  overflow-x: hidden
-}
-
-/* ---- Custom scrollbar ---- */
-:root {
-  --scrollbar-thumb: #c4c4c4;
-  --scrollbar-thumb-hover: #9a9a9a;
-}
-
+/*
+ * Design tokens. Dark is the default; light applies when <html data-theme="light">.
+ * Components use these through Tailwind (bg-bg, text-ink, border-rule, ...)
+ * instead of hard-coded colors.
+ */
+:root,
 html[data-theme="dark"] {
-  --background: #0a0a0a;
-  --foreground: #ededed;
-  --scrollbar-thumb: #3a3a3a;
-  --scrollbar-thumb-hover: #565656;
+  /* charcoal: a surface rather than a void */
+  --bg: #1b1c1b;
+  --card: #232523;
+  --ink: #edeee8;
+  --on-ink: #1b1c1b;
+  --muted: #a9aba3;
+  --faint: #92958c;
+  --rule: #2f322f;
+  --rule-strong: #454945;
+  --chip: #2a2d2a;
+  --chip-ink: #d0d2ca;
+  --placeholder: #343734;
+  --head-bg: rgba(27, 28, 27, 0.84);
+  --scrim: rgba(0, 0, 0, 0.55);
+
+  /* depth: lit-from-above highlight, then a close and a far shadow */
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 6px rgba(0, 0, 0, 0.35),
+    0 18px 40px -18px rgba(0, 0, 0, 0.7);
+  --head-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+  --page-layers: radial-gradient(130% 90% at 50% 30%, transparent 60%, rgba(0, 0, 0, 0.32) 100%),
+    radial-gradient(1400px 720px at 50% -12%, rgba(255, 255, 255, 0.045), transparent 70%);
+  --grain-opacity: 0.13;
+
+  /* status colors never change with the theme's accent */
+  --ok-bg: #12291b;
+  --ok-text: #4ade80;
+  --ok-bar: #34c46e;
+  --warn-bar: #e0a33a;
+  --warn-text: #f2b451;
+  --danger: #f87171;
+
+  /* the default theme's accent is plain ink */
+  --accent: var(--ink);
+  --on-accent: var(--on-ink);
+  --accent-text: var(--ink);
+  --accent-soft: var(--chip);
+
+  --scrollbar-thumb: #454945;
+  --scrollbar-thumb-hover: #5c615c;
   color-scheme: dark;
 }
 
-/* app theme wins over the OS preference */
 html[data-theme="light"] {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* warm paper */
+  --bg: #f1eee5;
+  --card: #f8f6f0;
+  --ink: #151512;
+  --on-ink: #f1eee5;
+  --muted: #5a574f;
+  --faint: #66635b;
+  --rule: #ddd8cb;
+  --rule-strong: #c4beaf;
+  --chip: #e7e3d8;
+  --chip-ink: #3d3a33;
+  --placeholder: #ddd8cb;
+  --head-bg: rgba(241, 238, 229, 0.86);
+  --scrim: rgba(20, 20, 19, 0.3);
+
+  /* warm-tinted shadows read as paper lifting, not gray smudges */
+  --card-shadow: 0 1px 2px rgba(40, 32, 16, 0.06), 0 16px 36px -18px rgba(40, 32, 16, 0.22);
+  --head-shadow: 0 10px 28px -16px rgba(40, 32, 16, 0.2);
+  --page-layers: radial-gradient(130% 90% at 50% 30%, transparent 62%, rgba(70, 58, 30, 0.07) 100%),
+    radial-gradient(1400px 720px at 50% -12%, rgba(255, 255, 255, 0.55), transparent 70%);
+  --grain-opacity: 0.3;
+
+  --ok-bg: #e3efe6;
+  --ok-text: #17703c;
+  --ok-bar: #22914f;
+  --warn-bar: #d08a1e;
+  --warn-text: #8a5a0b;
+  --danger: #b42318;
+
+  --scrollbar-thumb: #c4beaf;
+  --scrollbar-thumb-hover: #a09a8b;
   color-scheme: light;
 }
 
-/* Firefox */
+/*
+ * Company modes: the same page in each company's brand palette, not a copy of
+ * their sites. Status colors stay green/amber in every mode.
+ */
+html[data-theme="stripe"] {
+  /* cool light surface, navy ink, blurple accent */
+  --bg: #f3f6fb;
+  --card: #fbfcfe;
+  --ink: #061b31;
+  --on-ink: #f3f6fb;
+  --muted: #425466;
+  --faint: #5b6b7f;
+  --rule: #dfe6ef;
+  --rule-strong: #c5d1de;
+  --chip: #e8edf6;
+  --chip-ink: #273951;
+  --placeholder: #dfe6ef;
+  --head-bg: rgba(243, 246, 251, 0.86);
+  --scrim: rgba(6, 27, 49, 0.3);
+
+  --ok-bg: #e3efe6;
+  --ok-text: #17703c;
+  --ok-bar: #22914f;
+  --warn-bar: #d08a1e;
+  --warn-text: #8a5a0b;
+  --danger: #b42318;
+
+  --accent: #533afd;
+  --on-accent: #ffffff;
+  --accent-text: #4b32f0;
+  --accent-soft: rgba(83, 58, 253, 0.09);
+
+  --card-shadow: 0 1px 2px rgba(6, 27, 49, 0.06), 0 16px 36px -18px rgba(6, 27, 49, 0.22);
+  --head-shadow: 0 10px 28px -16px rgba(6, 27, 49, 0.18);
+  --page-layers: radial-gradient(130% 90% at 50% 30%, transparent 62%, rgba(6, 27, 49, 0.06) 100%),
+    radial-gradient(1400px 720px at 50% -12%, rgba(83, 58, 253, 0.1), transparent 70%);
+  --grain-opacity: 0.3;
+  --scrollbar-thumb: #c5d1de;
+  --scrollbar-thumb-hover: #9fb0c3;
+  color-scheme: light;
+}
+
+html[data-theme="visa"] {
+  /* deep Visa navy, gold accent, Visa-blue glow */
+  --bg: #0b1450;
+  --card: #121c5e;
+  --ink: #f4f5fb;
+  --on-ink: #0b1450;
+  --muted: #b8bedf;
+  --faint: #979eca;
+  --rule: #222c6e;
+  --rule-strong: #36418a;
+  --chip: #1a2466;
+  --chip-ink: #d5d9f0;
+  --placeholder: #222c6e;
+  --head-bg: rgba(11, 20, 80, 0.86);
+  --scrim: rgba(2, 6, 30, 0.55);
+
+  --ok-bg: #12291b;
+  --ok-text: #4ade80;
+  --ok-bar: #34c46e;
+  --warn-bar: #e0a33a;
+  --warn-text: #f2b451;
+  --danger: #f87171;
+
+  --accent: #f7b600;
+  --on-accent: #0b1450;
+  --accent-text: #f7b600;
+  --accent-soft: rgba(247, 182, 0, 0.14);
+
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 6px rgba(0, 0, 0, 0.35),
+    0 18px 40px -18px rgba(0, 0, 0, 0.7);
+  --head-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+  --page-layers: radial-gradient(130% 90% at 50% 30%, transparent 60%, rgba(0, 0, 0, 0.32) 100%),
+    radial-gradient(1400px 720px at 50% -12%, rgba(20, 52, 203, 0.45), transparent 70%);
+  --grain-opacity: 0.13;
+  --scrollbar-thumb: #36418a;
+  --scrollbar-thumb-hover: #4a56a6;
+  color-scheme: dark;
+}
+
+html[data-theme="unwrap"] {
+  /* warm cream, licorice ink, blood-orange accent */
+  --bg: #fbf1eb;
+  --card: #fff8f4;
+  --ink: #1d1e30;
+  --on-ink: #fbf1eb;
+  --muted: #5f6070;
+  --faint: #6a6b7c;
+  --rule: #efddd2;
+  --rule-strong: #dfc5b6;
+  --chip: #f6e3d8;
+  --chip-ink: #4a3529;
+  --placeholder: #efddd2;
+  --head-bg: rgba(251, 241, 235, 0.86);
+  --scrim: rgba(29, 30, 48, 0.3);
+
+  --ok-bg: #e3efe6;
+  --ok-text: #17703c;
+  --ok-bar: #22914f;
+  --warn-bar: #d08a1e;
+  --warn-text: #8a5a0b;
+  --danger: #b42318;
+
+  /* dark label on the orange: white on #f6524a is too faint at button size */
+  --accent: #f6524a;
+  --on-accent: #1d1e30;
+  --accent-text: #c0392f;
+  --accent-soft: rgba(246, 82, 74, 0.1);
+
+  --card-shadow: 0 1px 2px rgba(29, 30, 48, 0.06), 0 16px 36px -18px rgba(29, 30, 48, 0.22);
+  --head-shadow: 0 10px 28px -16px rgba(29, 30, 48, 0.18);
+  --page-layers: radial-gradient(130% 90% at 50% 30%, transparent 62%, rgba(70, 40, 20, 0.07) 100%),
+    radial-gradient(1400px 720px at 50% -12%, rgba(228, 122, 84, 0.16), transparent 70%);
+  --grain-opacity: 0.3;
+  --scrollbar-thumb: #dfc5b6;
+  --scrollbar-thumb-hover: #c4a493;
+  color-scheme: light;
+}
+
+/* The theme button shows the active theme's icon from the first paint. */
+.theme-icon {
+  display: none;
+}
+html[data-theme="dark"] .theme-icon-dark,
+html[data-theme="light"] .theme-icon-light,
+html[data-theme="stripe"] .theme-icon-stripe,
+html[data-theme="visa"] .theme-icon-visa,
+html[data-theme="unwrap"] .theme-icon-unwrap {
+  display: block;
+}
+
+/* In a company mode, that company's Experience row picks up the accent. */
+html[data-theme="stripe"] [data-brand="stripe"] .exp-version,
+html[data-theme="visa"] [data-brand="visa"] .exp-version,
+html[data-theme="unwrap"] [data-brand="unwrap"] .exp-version {
+  color: var(--accent-text);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-chip: var(--chip);
+  --color-chip-ink: var(--chip-ink);
+  --color-placeholder: var(--placeholder);
+  --color-head-bg: var(--head-bg);
+  --color-scrim: var(--scrim);
+  --color-ok-bg: var(--ok-bg);
+  --color-ok-text: var(--ok-text);
+  --color-ok-bar: var(--ok-bar);
+  --color-warn-bar: var(--warn-bar);
+  --color-warn-text: var(--warn-text);
+  --color-danger: var(--danger);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+
+  --font-sans: var(--font-bricolage), system-ui, sans-serif;
+  --font-mono: var(--font-martian), ui-monospace, monospace;
+
+  --shadow-card: var(--card-shadow);
+  --shadow-head: var(--head-shadow);
+}
+
 html {
-  background: var(--background);
+  background: var(--bg);
+  /* Firefox scrollbar */
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
-/* WebKit / Chromium */
+body {
+  /* Edge vignette + a soft lift at the top, pinned to the viewport. */
+  background: var(--page-layers), var(--bg);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Static film grain over everything. One small tiling image; it never moves,
+   and it ignores the pointer so nothing underneath becomes unclickable. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  background: url("/grain.png") repeat;
+  background-size: 160px 160px;
+  mix-blend-mode: overlay;
+  opacity: var(--grain-opacity);
+}
+
+@media print {
+  body::after {
+    display: none;
+  }
+}
+
+/* Sections receive focus when jumped to (for keyboard and screen readers),
+   but a ring around a whole section reads as a glitch. */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* ---- Motion: only where data is, and only once ---- */
+
+/* Uptime bars rise into place left to right on first paint. */
+.uptime-bar {
+  transform-origin: bottom;
+  animation: uptime-bar-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes uptime-bar-in {
+  from {
+    transform: scaleY(0.15);
+    opacity: 0.25;
+  }
+}
+
+/* Theme switches crossfade the whole page (View Transitions API).
+   Browsers without it switch instantly, as before. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 300ms;
+  animation-timing-function: ease;
+}
+
+/* Overlays (⌘K menu, theme dropdown): quick fade, slight rise and scale. */
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+@keyframes fade-out {
+  to { opacity: 0; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+}
+@keyframes pop-out {
+  to { opacity: 0; transform: translateY(-4px) scale(0.98); }
+}
+.fade-in { animation: fade-in 150ms ease-out both; }
+.fade-out { animation: fade-out 120ms ease-in both; }
+.pop-in { animation: pop-in 150ms cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: top center; }
+.pop-out { animation: pop-out 120ms ease-in both; transform-origin: top center; }
+
+/* Expanding panels (project rows) grow to their natural height. */
+.panel-expand,
+.panel-collapse {
+  display: grid;
+}
+.panel-expand { grid-template-rows: 1fr; animation: expand-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.panel-collapse { grid-template-rows: 0fr; animation: collapse-out 180ms ease-in; }
+.panel-expand > *,
+.panel-collapse > * { min-height: 0; overflow: hidden; }
+@keyframes expand-in {
+  from { grid-template-rows: 0fr; opacity: 0; }
+}
+@keyframes collapse-out {
+  from { grid-template-rows: 1fr; opacity: 1; }
+  to { grid-template-rows: 0fr; opacity: 0; }
+}
+
+/* A live tile briefly lights up when its value changes. */
+.tile-flash {
+  animation: tile-flash 1.2s ease-out;
+}
+@keyframes tile-flash {
+  0% {
+    background-color: color-mix(in srgb, var(--ok-bar) 14%, transparent);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+/* Equalizer bars, only rendered while a track is actually playing. */
+.eq > span {
+  width: 3px;
+  height: 16px;
+  border-radius: 1.5px 1.5px 0 0;
+  background: var(--ok-bar);
+  transform-origin: bottom;
+  animation: eq 0.9s ease-in-out infinite alternate;
+}
+/* Different speeds per bar so the pattern never visibly repeats. */
+.eq > span:nth-child(1) { animation-duration: 0.82s; animation-delay: -0.3s; }
+.eq > span:nth-child(2) { animation-duration: 0.61s; animation-delay: -0.5s; }
+.eq > span:nth-child(3) { animation-duration: 0.97s; animation-delay: -0.1s; }
+.eq > span:nth-child(4) { animation-duration: 0.71s; animation-delay: -0.6s; }
+@keyframes eq {
+  0% { transform: scaleY(0.2); }
+  35% { transform: scaleY(0.85); }
+  65% { transform: scaleY(0.45); }
+  100% { transform: scaleY(1); }
+}
+
+/* Slow heartbeat on the "operational" dot. */
+.status-pulse {
+  animation: status-pulse 3s ease-out infinite;
+}
+@keyframes status-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok-bar) 55%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- WebKit / Chromium scrollbar ---- */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;

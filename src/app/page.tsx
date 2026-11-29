@@ -1,90 +1,71 @@
-"use client";
-import React, { useState, useEffect, useRef } from 'react';
-import { useTheme } from './context/themecontext';
+import { SECTIONS } from "@/config/site";
+import { getCourses, getExperiences, getHero, getProjects } from "@/lib/content";
+import { relativeTime } from "@/lib/format";
+import { EducationAndContact } from "./components/site/EducationAndContact";
+import { ExperienceList } from "./components/site/ExperienceList";
+import { Hero } from "./components/site/Hero";
+import { ProjectList, type ProjectRow } from "./components/site/ProjectList";
+import { SiteHeader } from "./components/site/SiteHeader";
+import { Telemetry } from "./components/site/Telemetry";
+import { getTelemetry, getUptime } from "@/lib/telemetry";
 
-import Loading from './components/loading';
-import Navbar from './components/navbar';
+/*
+ * Rendered on the server from DynamoDB + GitHub and cached. Admin edits bust
+ * the cache right away (revalidateTag in lib/db); otherwise it refreshes every
+ * 5 minutes. The live strip starts from this snapshot and then polls
+ * /api/telemetry every minute in the browser.
+ */
+export const revalidate = 300;
 
-import Introduction from './components/introduction';
-import Projects from './components/sections/projects';
-import Experience from './components/sections/experience';
-import Courses from './components/sections/courses';
-import Contact from './components/sections/contact';
-import Socials from './components/sections/socials';
+export default async function Home() {
+  const [hero, experiences, projects, courses, telemetry, uptime] = await Promise.all([
+    getHero(),
+    getExperiences(),
+    getProjects(),
+    getCourses(),
+    getTelemetry(),
+    getUptime(),
+  ]);
 
-export default function Home() {
-  
-  const aboutRef = useRef<HTMLDivElement | null>(null);
-  const projectsRef = useRef<HTMLDivElement | null>(null);
-  const expRef = useRef<HTMLDivElement | null>(null);
-  const courseRef = useRef<HTMLDivElement | null>(null);
+  const now = Date.now();
+  const projectRows: ProjectRow[] = projects.map((p) => ({
+    repo: p.repo,
+    name: p.name,
+    description: p.description,
+    topics: p.topics,
+    url: p.url,
+    gifUrl: p.gifUrl,
+    liveUrl: p.liveUrl,
+    status: p.status,
+    lastCommit: relativeTime(p.pushedAt, now),
+  }));
 
-  const [isContactOpen, setIsContactOpen] = useState(false);
-  const [isSocialsOpen, setIsSocialsOpen] = useState(false);
-  const openContact = () => {
-    setIsSocialsOpen(false);
-    setIsContactOpen(true);
+  const palette = {
+    sections: SECTIONS.map((s) => ({ id: s.id, label: s.label })),
+    projects: projects.map((p) => ({ repo: p.repo, name: p.name, status: p.status })),
+    experiences: experiences.map((e, i) => ({
+      name: e.name,
+      company: e.company,
+      version: `v${experiences.length - i}`,
+    })),
   };
-  const closeContact = () => setIsContactOpen(false);
-  const openSocials = () => {
-    setIsContactOpen(false);
-    setIsSocialsOpen(true);
-  };
-  const closeSocials = () => setIsSocialsOpen(false);
 
-  const [currentPage, setCurrentPage] = useState('home');
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const [hasMounted, setHasMounted] = useState(false);
-  const { isDarkMode } = useTheme();
-
-  useEffect(() => {
-    setHasMounted(true);
-    const hasVisited = localStorage.getItem('hasVisited');
-    if (hasVisited) {
-      return;
-    }
-    setCurrentPage('loading');
-    localStorage.setItem('hasVisited', 'true');
-
-    const timer = setTimeout(() => {
-      setIsTransitioning(true);
-
-      setTimeout(() => {
-        setCurrentPage('home');
-        setTimeout(() => {
-          setIsTransitioning(false);
-        }, 250);
-      }, 250);
-    }, 6750);
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (!hasMounted) {
-    return null;
-  }
-
-  if (currentPage === 'home') {
-    return (
-      <div ref={aboutRef} className={`${isDarkMode ? 'bg-black text-white' : 'bg-gray-100 text-black'} transition-all duration-500 ${isTransitioning ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}>
-        <Navbar aboutRef={aboutRef} projectsRef={projectsRef} expRef={expRef} courseRef={courseRef} openContact={openContact} openSocials={openSocials}/>
-        <header className="flex p-4 font-mono" id="about-me">
-          <Introduction aboutRef={aboutRef} projectsRef={projectsRef} expRef={expRef} courseRef={courseRef} openContact={openContact}/>
-        </header>
-        <main className={`items-center p-4 font-mono sm:2xl`}>
-          <div ref={projectsRef} ><Projects /></div>
-          <div ref={expRef}><Experience /></div>
-          <div ref={courseRef}><Courses /></div>
-        </main>
-        <Contact isOpen={isContactOpen} onClose={closeContact}/>
-        <Socials isOpen={isSocialsOpen} onClose={closeSocials}/>
-      </div>
-    );
-  }
   return (
-    <main className={`flex flex-col items-center justify-center min-h-screen transition-all duration-500 ${isTransitioning ? 'opacity-0 scale-95' : 'opacity-100 scale-100'} ${isDarkMode ? 'bg-black text-white' : 'bg-white text-black'}`}>
-      <Loading />
-    </main>
-    
+    <>
+      <SiteHeader palette={palette} />
+      <main>
+        <Hero hero={hero} uptime={uptime} />
+        <Telemetry initial={telemetry} />
+        <ProjectList projects={projectRows} />
+        <ExperienceList experiences={experiences} />
+        <EducationAndContact courses={courses} offHours={hero.offHours} />
+      </main>
+      <footer className="mx-auto max-w-[1240px] px-5 pb-8 pt-16 sm:px-10 sm:pb-10 sm:pt-24">
+        <div className="flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-rule pt-5 font-mono text-xs text-faint">
+          <span>Served by Vercel · data from DynamoDB + S3</span>
+          <span>© {new Date().getFullYear()} Jayden Tan</span>
+        </div>
+      </footer>
+    </>
   );
 }
