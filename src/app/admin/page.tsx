@@ -1,8 +1,7 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useRef } from "react";
 import { useTheme } from "@/app/context/themecontext";
 
-import Loading from "@/app/components/loading";
 import ResumeUploadModal from "@/app/components/admin/resumeUploadModal";
 import Navbar from "@/app/components/navbar";
 import Introduction from "@/app/components/introduction";
@@ -33,47 +32,10 @@ export default function AdminHome() {
     };
     const closeSocials = () => setIsSocialsOpen(false);
 
-    const [currentPage, setCurrentPage] = useState("home");
-    const [isTransitioning, setIsTransitioning] = useState(false);
-    const [hasMounted, setHasMounted] = useState(false);
-    const { isDarkMode } = useTheme();
-
-    useEffect(() => {
-        setHasMounted(true);
-        const hasVisited = localStorage.getItem("hasVisited");
-        if (hasVisited) {
-            return;
-        }
-        setCurrentPage("loading");
-        localStorage.setItem("hasVisited", "true");
-
-        const timer = setTimeout(() => {
-            setIsTransitioning(true);
-
-            setTimeout(() => {
-                setCurrentPage("home");
-                setTimeout(() => {
-                    setIsTransitioning(false);
-                }, 250);
-            }, 250);
-        }, 6750);
-
-        return () => clearTimeout(timer);
-    }, []);
-
-    if (!hasMounted) {
-        return null;
-    }
-
-    if (currentPage === "home") {
-        return (
+    return (
             <div
                 ref={aboutRef}
-                className={`${
-                    isDarkMode ? "bg-black text-white" : "bg-gray-100 text-black"
-                } transition-all duration-500 ${
-                    isTransitioning ? "opacity-0 scale-95" : "opacity-100 scale-100"
-                }`}
+                className="bg-bg text-ink transition-colors duration-300"
             >
                 <Navbar
                     aboutRef={aboutRef}
@@ -110,16 +72,6 @@ export default function AdminHome() {
                 <Contact isOpen={isContactOpen} onClose={closeContact} />
                 <Socials isOpen={isSocialsOpen} onClose={closeSocials} />
             </div>
-        );
-    }
-    return (
-        <main
-            className={`flex flex-col items-center justify-center min-h-screen transition-all duration-500 ${
-                isTransitioning ? "opacity-0 scale-95" : "opacity-100 scale-100"
-            } ${isDarkMode ? "bg-black text-white" : "bg-white text-black"}`}
-        >
-            <Loading />
-        </main>
     );
 }
 

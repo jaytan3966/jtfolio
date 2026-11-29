@@ -1,61 +1,130 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --animate-pulse: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
+/* Tailwind's `dark:` variant follows the app theme, not the OS setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-  overflow-x: hidden
-}
-
-/* ---- Custom scrollbar ---- */
-:root {
-  --scrollbar-thumb: #c4c4c4;
-  --scrollbar-thumb-hover: #9a9a9a;
-}
-
+/*
+ * Design tokens. Dark is the default; light applies when <html data-theme="light">.
+ * Components use these through Tailwind (bg-bg, text-ink, border-rule, ...)
+ * instead of hard-coded colors.
+ */
+:root,
 html[data-theme="dark"] {
-  --background: #0a0a0a;
-  --foreground: #ededed;
-  --scrollbar-thumb: #3a3a3a;
-  --scrollbar-thumb-hover: #565656;
+  --bg: #0e0f0e;
+  --card: #151615;
+  --ink: #ecebe6;
+  --on-ink: #0e0f0e;
+  --muted: #a3a199;
+  --faint: #8a887f;
+  --rule: #262825;
+  --rule-strong: #3b3e3a;
+  --chip: #1f211f;
+  --chip-ink: #c9c7bf;
+  --placeholder: #2a2c29;
+  --head-bg: rgba(14, 15, 14, 0.82);
+  --scrim: rgba(0, 0, 0, 0.55);
+
+  /* status colors never change with the theme's accent */
+  --ok-bg: #12291b;
+  --ok-text: #4ade80;
+  --ok-bar: #34c46e;
+  --warn-bar: #e0a33a;
+  --warn-text: #f2b451;
+  --danger: #f87171;
+
+  /* the default theme's accent is plain ink */
+  --accent: var(--ink);
+  --on-accent: var(--on-ink);
+  --accent-text: var(--ink);
+  --accent-soft: var(--chip);
+
+  --scrollbar-thumb: #3b3e3a;
+  --scrollbar-thumb-hover: #565a55;
   color-scheme: dark;
 }
 
-/* app theme wins over the OS preference */
 html[data-theme="light"] {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f4f3ee;
+  --card: #fbfaf7;
+  --ink: #141413;
+  --on-ink: #f4f3ee;
+  --muted: #5c5a53;
+  --faint: #6f6d66;
+  --rule: #dcd9cf;
+  --rule-strong: #c2bfb4;
+  --chip: #e8e6de;
+  --chip-ink: #3e3c36;
+  --placeholder: #dcd9cf;
+  --head-bg: rgba(244, 243, 238, 0.86);
+  --scrim: rgba(20, 20, 19, 0.3);
+
+  --ok-bg: #e3efe6;
+  --ok-text: #17703c;
+  --ok-bar: #22914f;
+  --warn-bar: #d08a1e;
+  --warn-text: #8a5a0b;
+  --danger: #b42318;
+
+  --scrollbar-thumb: #c2bfb4;
+  --scrollbar-thumb-hover: #9e9b91;
   color-scheme: light;
 }
 
-/* Firefox */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-chip: var(--chip);
+  --color-chip-ink: var(--chip-ink);
+  --color-placeholder: var(--placeholder);
+  --color-head-bg: var(--head-bg);
+  --color-scrim: var(--scrim);
+  --color-ok-bg: var(--ok-bg);
+  --color-ok-text: var(--ok-text);
+  --color-ok-bar: var(--ok-bar);
+  --color-warn-bar: var(--warn-bar);
+  --color-warn-text: var(--warn-text);
+  --color-danger: var(--danger);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+
+  --font-sans: var(--font-bricolage), system-ui, sans-serif;
+  --font-mono: var(--font-martian), ui-monospace, monospace;
+}
+
 html {
-  background: var(--background);
+  background: var(--bg);
+  /* Firefox scrollbar */
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
-/* WebKit / Chromium */
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- WebKit / Chromium scrollbar ---- */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
