@@ -46,9 +46,9 @@ export function Hero({ hero, uptime }: { hero: HeroContent; uptime: Uptime | nul
             href={SITE.resumeHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-on-accent"
+            className="inline-flex h-[52px] items-center gap-2.5 rounded-[10px] bg-accent px-5 text-base font-medium text-on-accent"
           >
-            <ResumeIcon />
+            <ResumeIcon className="h-[22px] w-[22px]" />
             Résumé
           </a>
           {SOCIALS.map((s) => (
@@ -59,9 +59,9 @@ export function Hero({ hero, uptime }: { hero: HeroContent; uptime: Uptime | nul
               rel="noopener noreferrer"
               aria-label={s.label}
               title={s.label}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-rule-strong text-ink transition-colors hover:bg-chip"
+              className="inline-flex h-[52px] w-[52px] items-center justify-center rounded-[10px] border border-rule-strong text-ink transition-colors hover:bg-chip"
             >
-              <SocialIcon name={s.key} />
+              <SocialIcon name={s.key} className="h-7 w-7" />
             </a>
           ))}
         </div>

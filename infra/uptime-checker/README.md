@@ -15,7 +15,7 @@ DRY_RUN=1 SITE_URL=http://localhost:3000 node -e "import('./infra/uptime-checker
 
 ## Deploy (AWS console)
 
-1. **Lambda → Create function**: name `jtfolio-uptime-checker`, runtime **Node.js 20.x**,
+1. **Lambda → Create function**: name `jtfolio-uptime-checker`, runtime **Node.js 22.x** (or newer),
    same region as the `JTFolio` table. Paste `index.mjs` into the code editor and deploy.
    (The AWS SDK v3 is built into the runtime, so there's nothing to install.)
 2. **Configuration → General**: timeout **15 seconds**.

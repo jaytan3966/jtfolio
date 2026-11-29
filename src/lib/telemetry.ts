@@ -7,7 +7,8 @@ import { unstable_cache } from "next/cache";
 import { QueryCommand } from "@aws-sdk/lib-dynamodb";
 import { GITHUB_USER, getReposCached } from "./content";
 import { TABLE_NAME, docClient, getItems } from "./db";
-import { getNowPlaying, type NowPlaying } from "./spotify";
+import type { NowPlaying } from "./spotify";
+import { ON_REPEAT } from "@/config/site";
 
 export type LastCommit = { message: string; repo: string; sha: string; url: string; at: string };
 export type LastDeploy = { sha: string; message: string | null; target: string; ref: string | null; builtAt: string | null };
@@ -98,19 +99,14 @@ async function measureLatency(): Promise<Latency> {
 // At most three tiny reads a minute, however much traffic the page gets.
 const getLatencyCached = unstable_cache(measureLatency, ["telemetry-latency"], { revalidate: 60 });
 
-// ---------- Spotify ----------
-
-const getNowPlayingCached = unstable_cache(getNowPlaying, ["telemetry-now-playing"], {
-  tags: ["spotify"],
-  revalidate: 30,
-});
 
 export async function getTelemetry(): Promise<Telemetry> {
-  const [lastCommit, latency, nowPlaying] = await Promise.all([
+  const [lastCommit, latency] = await Promise.all([
     settle("last commit", getLastCommitCached),
     settle("latency", getLatencyCached),
-    settle("now playing", getNowPlayingCached),
   ]);
+  // Hardcoded song instead of live Spotify (see ON_REPEAT in config/site).
+  const nowPlaying: NowPlaying = ON_REPEAT;
   return { lastCommit, lastDeploy: lastDeploy(), latency, nowPlaying, generatedAt: new Date().toISOString() };
 }
 

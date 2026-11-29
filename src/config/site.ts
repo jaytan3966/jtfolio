@@ -36,3 +36,13 @@ export const SECTIONS = [
 ] as const;
 
 export type SectionId = (typeof SECTIONS)[number]["id"];
+
+/** Shown in the "On repeat" telemetry tile. Edit here to change the song. */
+export const ON_REPEAT = {
+  track: "Obsessica",
+  artist: "Malcolm Todd",
+  albumArt:
+    "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c9/81/a8/c981a8ba-761e-b013-422a-23e2561cbaf6/196874412534.jpg/300x300bb.jpg",
+  url: "https://open.spotify.com/track/77Jy02wGI2iU5HCcynsBmS",
+  isPlaying: true, // shows the animated bars
+};

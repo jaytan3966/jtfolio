@@ -90,7 +90,7 @@ export function Telemetry({ initial }: { initial: TelemetryData }) {
   return (
     <section id="live" aria-labelledby="live-title" className="mx-auto max-w-[1240px] scroll-mt-28 px-5 pt-14 sm:px-10 sm:pt-[88px]">
       <SectionHeading id="live-title" title="Live telemetry" meta={`updated ${updated}`} />
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] border-l border-rule bg-card shadow-card">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-l border-rule bg-card shadow-card">
         <Tile label="Last commit" source="GitHub" value={lastCommit}>
           {lastCommit ? (
             <>
@@ -145,7 +145,7 @@ export function Telemetry({ initial }: { initial: TelemetryData }) {
           )}
         </Tile>
 
-        <Tile label="Now playing" source="Spotify" value={nowPlaying}>
+        <Tile label="On repeat" source="Spotify" value={nowPlaying}>
           {nowPlaying ? (
             <a
               href={nowPlaying.url ?? undefined}
@@ -163,11 +163,10 @@ export function Telemetry({ initial }: { initial: TelemetryData }) {
                 <div className="truncate text-[15px] font-medium">{nowPlaying.track}</div>
                 <div className="mt-0.5 truncate text-[13px] text-muted">
                   {nowPlaying.artist}
-                  {nowPlaying.isPlaying ? "" : " · last played"}
-                </div>
+                                  </div>
               </div>
               {nowPlaying.isPlaying && (
-                <span aria-label="Playing now" role="img" className="eq ml-auto flex h-3.5 flex-none items-end gap-0.5">
+                <span aria-hidden="true" className="eq ml-auto flex h-4 flex-none items-end gap-[3px]">
                   <span />
                   <span />
                   <span />
