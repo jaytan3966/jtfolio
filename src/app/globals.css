@@ -363,6 +363,14 @@ body::after {
 .fade-in { animation: fade-in 150ms ease-out both; }
 .fade-out { animation: fade-out 120ms ease-in both; }
 .pop-in { animation: pop-in 150ms cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: top center; }
+
+/* Content arriving: a short fade with a 4px rise. It replays whenever the element
+   goes from hidden to shown, so admin panels animate without remounting. */
+@keyframes fade-rise {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.fade-rise { animation: fade-rise 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .pop-out { animation: pop-out 120ms ease-in both; transform-origin: top center; }
 
 /* Expanding panels (project rows) grow to their natural height. */

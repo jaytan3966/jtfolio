@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Experience } from "@/lib/content";
 import { dateRange } from "@/lib/format";
@@ -36,6 +36,37 @@ const toDraft = (e?: Experience): Draft => ({
 /** DynamoDB key + S3 logo filename for a new role, e.g. "Construction Data Innovations" → "Construction-Data-Innovations". */
 const keyFor = (company: string) =>
   company.trim().replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+/**
+ * Rows glide to their new spot when the list order changes: measure where each row
+ * was, let React move it, then animate it from the old spot to the new one.
+ */
+function useListGlide(keys: string[]) {
+  const nodes = useRef(new Map<string, HTMLElement>());
+  const last = useRef(new Map<string, number>());
+  const signature = keys.join("|");
+  useLayoutEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const next = new Map<string, number>();
+    nodes.current.forEach((el, key) => {
+      // offsetTop is relative to the list, so page scrolling doesn't skew it.
+      const top = el.offsetTop;
+      next.set(key, top);
+      const prev = last.current.get(key);
+      if (!reduce && prev !== undefined && prev !== top) {
+        el.animate([{ transform: `translateY(${prev - top}px)` }, { transform: "none" }], {
+          duration: 300,
+          easing: "cubic-bezier(.22,1,.36,1)",
+        });
+      }
+    });
+    last.current = next;
+  }, [signature]);
+  return (key: string) => (el: HTMLElement | null) => {
+    if (el) nodes.current.set(key, el);
+    else nodes.current.delete(key);
+  };
+}
 
 export function ExperienceEditor({ experiences }: { experiences: Experience[] }) {
   const router = useRouter();
@@ -131,6 +162,7 @@ export function ExperienceEditor({ experiences }: { experiences: Experience[] })
   }
 
   const rows = selected === NEW ? [NEW, ...order] : order;
+  const glideRef = useListGlide(rows);
   const preview = { ...draft, start: draft.start || null, end: draft.end || null };
 
   return (
@@ -157,7 +189,14 @@ export function ExperienceEditor({ experiences }: { experiences: Experience[] })
               const listIndex = name === NEW ? -1 : order.indexOf(name);
               const isSel = name === selected;
               return (
-                <li key={name} className={`flex items-stretch border-b border-rule last:border-b-0 ${isSel ? "bg-chip" : ""}`}>
+                <li
+                  key={name}
+                  ref={glideRef(name)}
+                  className={`relative flex items-stretch border-b border-rule transition-colors duration-200 ease-[cubic-bezier(.22,1,.36,1)] last:border-b-0 ${
+                    // Opaque so rows gliding past each other never show through.
+                    isSel ? "bg-chip" : "bg-card hover:bg-chip/50"
+                  } ${name === NEW ? "fade-rise" : ""}`}
+                >
                   <button
                     type="button"
                     onClick={() => select(name)}
@@ -183,7 +222,7 @@ export function ExperienceEditor({ experiences }: { experiences: Experience[] })
                         aria-label={`Move ${e?.company} up`}
                         disabled={listIndex === 0}
                         onClick={() => move(listIndex, -1)}
-                        className="flex h-7 w-8 items-center justify-center rounded text-muted hover:text-ink disabled:opacity-30"
+                        className="flex h-7 w-8 items-center justify-center rounded text-muted transition-colors duration-200 ease-[cubic-bezier(.22,1,.36,1)] hover:bg-bg hover:text-ink disabled:pointer-events-none disabled:opacity-30"
                       >
                         <ChevronIcon className="h-3.5 w-3.5 rotate-180" />
                       </button>
@@ -192,7 +231,7 @@ export function ExperienceEditor({ experiences }: { experiences: Experience[] })
                         aria-label={`Move ${e?.company} down`}
                         disabled={listIndex === order.length - 1}
                         onClick={() => move(listIndex, 1)}
-                        className="flex h-7 w-8 items-center justify-center rounded text-muted hover:text-ink disabled:opacity-30"
+                        className="flex h-7 w-8 items-center justify-center rounded text-muted transition-colors duration-200 ease-[cubic-bezier(.22,1,.36,1)] hover:bg-bg hover:text-ink disabled:pointer-events-none disabled:opacity-30"
                       >
                         <ChevronIcon className="h-3.5 w-3.5" />
                       </button>
@@ -223,7 +262,7 @@ export function ExperienceEditor({ experiences }: { experiences: Experience[] })
             type="button"
             onClick={() => select(NEW)}
             disabled={selected === NEW}
-            className="mt-2.5 flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-dashed border-rule-strong text-sm font-medium text-muted hover:text-ink disabled:opacity-40"
+            className="mt-2.5 flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-dashed border-rule-strong text-sm font-medium text-muted transition-colors duration-200 ease-[cubic-bezier(.22,1,.36,1)] hover:border-faint hover:bg-chip/40 hover:text-ink disabled:opacity-40"
           >
             + Add experience
           </button>

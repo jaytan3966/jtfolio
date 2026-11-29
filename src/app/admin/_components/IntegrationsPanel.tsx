@@ -57,7 +57,7 @@ export function IntegrationsPanel({ integrations, notice }: { integrations: Inte
             {i.action?.kind === "link" && (
               <a
                 href={i.action.href}
-                className="inline-flex h-10 items-center self-start rounded-lg border border-rule-strong px-3.5 text-sm font-medium hover:bg-chip"
+                className="inline-flex h-10 items-center self-start rounded-lg border border-rule-strong px-3.5 text-sm font-medium transition-colors duration-200 ease-[cubic-bezier(.22,1,.36,1)] hover:bg-chip"
               >
                 {i.action.label}
               </a>

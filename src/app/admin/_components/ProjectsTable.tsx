@@ -108,7 +108,7 @@ export function ProjectsTable({ projects, lastCommit }: { projects: Project[]; l
                       aria-pressed={p.pinned}
                       aria-label={`Pin ${p.repo} to the top`}
                       onClick={() => patch(p.repo, { pinned: !p.pinned })}
-                      className={`inline-flex h-9 w-9 items-center justify-center rounded-md ${p.pinned ? "text-warn-text" : "text-faint hover:text-ink"}`}
+                      className={`inline-flex h-9 w-9 items-center justify-center rounded-md transition-colors duration-200 ease-[cubic-bezier(.22,1,.36,1)] hover:bg-chip ${p.pinned ? "text-warn-text" : "text-faint hover:text-ink"}`}
                     >
                       <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill={p.pinned ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2} strokeLinejoin="round">
                         <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
