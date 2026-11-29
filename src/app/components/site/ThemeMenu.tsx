@@ -67,7 +67,7 @@ export function ThemeMenu({ align = "right" }: { align?: "left" | "right" }) {
         aria-expanded={open}
         aria-label={`Theme: ${THEME_LABELS[theme]}. Change theme`}
         title={`Theme: ${THEME_LABELS[theme]}`}
-        className="inline-flex h-11 items-center gap-1.5 rounded-[10px] border border-rule bg-card pl-1.5 pr-2 text-faint transition-colors hover:text-ink"
+        className="group inline-flex h-11 items-center gap-1.5 rounded-[10px] border border-rule bg-card pl-1.5 pr-2 text-faint transition-colors hover:border-rule-strong hover:text-ink"
       >
         {/* All five are rendered; CSS shows the active one, so the first paint is right
             even before React knows the saved theme. */}
@@ -76,7 +76,9 @@ export function ThemeMenu({ align = "right" }: { align?: "left" | "right" }) {
             <ThemeIcon theme={t} size={30} />
           </span>
         ))}
-        <ChevronIcon className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+        <ChevronIcon
+          className={`nudge h-3.5 w-3.5 transition-[rotate,translate] duration-200 ${open ? "rotate-180" : "group-hover:translate-y-px"}`}
+        />
       </button>
 
       {presence.mounted && (
@@ -105,7 +107,7 @@ export function ThemeMenu({ align = "right" }: { align?: "left" | "right" }) {
                     aria-label={`${THEME_LABELS[t]} theme`}
                     title={THEME_LABELS[t]}
                     onClick={() => pick(t)}
-                    className={`relative inline-flex h-[52px] w-[52px] items-center justify-center rounded-xl outline-none transition-[opacity,transform] duration-150 hover:opacity-100 focus-visible:bg-chip ${
+                    className={`relative inline-flex h-[52px] w-[52px] items-center justify-center rounded-xl outline-none transition-[opacity,transform] duration-150 hover:opacity-100 hover:bg-chip focus-visible:bg-chip ${
                       t === theme ? "opacity-100" : "opacity-60"
                     }`}
                   >

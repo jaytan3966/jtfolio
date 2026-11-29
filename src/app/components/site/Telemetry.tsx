@@ -98,7 +98,7 @@ export function Telemetry({ initial }: { initial: TelemetryData }) {
                 href={lastCommit.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3.5 line-clamp-2 block font-mono text-sm leading-normal hover:underline"
+                className="mt-3.5 line-clamp-2 block font-mono text-sm leading-normal decoration-1 underline-offset-[3px] hover:underline"
               >
                 {lastCommit.message}
               </a>
@@ -151,16 +151,18 @@ export function Telemetry({ initial }: { initial: TelemetryData }) {
               href={nowPlaying.url ?? undefined}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3.5 flex items-center gap-3"
+              className="group mt-3.5 flex items-center gap-3"
             >
               {nowPlaying.albumArt ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={nowPlaying.albumArt} alt="" width={44} height={44} className="h-11 w-11 flex-none rounded" />
+                <img src={nowPlaying.albumArt} alt="" width={44} height={44} className="h-11 w-11 flex-none rounded shadow-card transition-transform duration-200 group-hover:scale-[1.06]" />
               ) : (
                 <div aria-hidden="true" className="h-11 w-11 flex-none rounded bg-placeholder" />
               )}
               <div className="min-w-0">
-                <div className="truncate text-[15px] font-medium">{nowPlaying.track}</div>
+                <div className="truncate text-[15px] font-medium">
+                  <span className="link-slide">{nowPlaying.track}</span>
+                </div>
                 <div className="mt-0.5 truncate text-[13px] text-muted">
                   {nowPlaying.artist}
                                   </div>

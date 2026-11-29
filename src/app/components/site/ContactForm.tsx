@@ -59,7 +59,7 @@ export function ContactForm() {
         <button
           type="submit"
           disabled={status.kind === "sending"}
-          className="h-11 rounded-lg bg-ink px-5 text-sm font-medium text-on-ink disabled:opacity-50"
+          className="hover-lift h-11 rounded-lg bg-ink px-5 text-sm font-medium text-on-ink disabled:pointer-events-none disabled:opacity-50"
         >
           {status.kind === "sending" ? "Sending…" : "Send"}
         </button>
