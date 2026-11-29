@@ -38,10 +38,46 @@ function useActiveSection(): string | null {
   return active;
 }
 
+/**
+ * Floating-nav state: flush with the page at the very top, a floating pill once
+ * you scroll. Scrolling down slides it away; any real scroll up brings it back.
+ */
+function useFloatingNav(pinned: boolean) {
+  const [atTop, setAtTop] = useState(true);
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      setAtTop(y < 24);
+      const dy = y - last;
+      // Ignore small jitters (trackpads, momentum) so it doesn't flicker.
+      if (Math.abs(dy) > 6) {
+        setHidden(dy > 0 && y > 140);
+        last = y;
+      }
+      if (y < 24) setHidden(false);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return { pill: !atTop, hidden: hidden && !pinned, reveal: () => setHidden(false) };
+}
+
 export function SiteHeader({ palette }: { palette: PaletteData }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [shortcut, setShortcut] = useState("⌘K");
   const active = useActiveSection();
+  const nav = useFloatingNav(paletteOpen);
 
   useEffect(() => {
     if (!/Mac|iPhone|iPad/.test(navigator.userAgent)) setShortcut("Ctrl K");
@@ -61,8 +97,28 @@ export function SiteHeader({ palette }: { palette: PaletteData }) {
   };
 
   return (
-    <div className="sticky top-0 z-40 border-b border-rule bg-head-bg shadow-head backdrop-blur-md">
-      <header className="mx-auto flex max-w-[1240px] items-center justify-between gap-5 px-4 py-3 sm:px-10 sm:py-4">
+    <>
+      {/* The bar is fixed, so this keeps its place in the page. */}
+      <div aria-hidden="true" className="h-[128px] sm:h-[136px] lg:h-[90px]" />
+      {/* Only translate and opacity animate (no layout changes), so it stays smooth. */}
+      <div
+        className={`pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-center px-3 pt-3 transition-[translate,opacity] duration-[420ms] ease-[cubic-bezier(.22,1,.36,1)] sm:px-6 ${
+          nav.hidden ? "-translate-y-[calc(100%+4px)] opacity-0" : ""
+        }`}
+      >
+        <div
+          // Tabbing into a hidden bar brings it back.
+          onFocusCapture={nav.reveal}
+          className="pointer-events-auto relative w-full max-w-[1200px]"
+        >
+          {/* The pill's surface fades in once you scroll; the bar itself never changes size. */}
+          <div
+            aria-hidden="true"
+            className={`absolute inset-0 rounded-2xl border border-rule-strong bg-head-bg shadow-card backdrop-blur-md transition-opacity duration-[420ms] ease-[cubic-bezier(.22,1,.36,1)] ${
+              nav.pill ? "opacity-100" : "opacity-0"
+            }`}
+          />
+      <header className="relative mx-auto flex items-center justify-between gap-5 py-3 pl-4 pr-2 sm:py-4">
         <a
           href="#top"
           onClick={(e) => {
@@ -84,7 +140,7 @@ export function SiteHeader({ palette }: { palette: PaletteData }) {
               onClick={go(s.id)}
               aria-current={active === s.id ? "location" : undefined}
               className={`inline-flex min-h-10 items-center whitespace-nowrap rounded-lg px-3 text-sm transition-colors ${
-                active === s.id ? "bg-accent-soft font-medium text-accent-text" : "text-muted hover:text-ink"
+                active === s.id ? "bg-accent-soft font-medium text-accent-text" : "text-muted hover:bg-chip hover:text-ink"
               }`}
             >
               {s.label}
@@ -98,7 +154,7 @@ export function SiteHeader({ palette }: { palette: PaletteData }) {
             onClick={() => setPaletteOpen(true)}
             aria-label="Jump to a section, project or action"
             aria-keyshortcuts="Meta+K Control+K"
-            className="inline-flex h-11 w-11 items-center justify-center gap-2.5 rounded-lg border border-rule bg-card text-sm text-muted transition-colors hover:text-ink sm:w-auto sm:pl-3 sm:pr-2.5"
+            className="inline-flex h-11 w-11 cursor-text items-center justify-center gap-2.5 rounded-lg border border-rule bg-card text-sm text-muted transition-colors hover:border-rule-strong hover:text-ink sm:w-auto sm:pl-3 sm:pr-2.5"
           >
             <SearchIcon className="h-4 w-4 flex-none" />
             <span className="hidden sm:inline">Jump to…</span>
@@ -110,14 +166,17 @@ export function SiteHeader({ palette }: { palette: PaletteData }) {
           <a
             href="#contact"
             onClick={go("contact")}
-            className="hidden h-11 items-center rounded-lg bg-ink px-4 text-sm font-medium text-on-ink md:inline-flex"
+            className="hover-lift hidden h-11 items-center rounded-lg bg-ink px-4 text-sm font-medium text-on-ink md:inline-flex"
           >
             Contact
           </a>
         </div>
       </header>
 
-      <nav aria-label="Sections" className="flex gap-1.5 overflow-x-auto px-4 pb-2.5 [scrollbar-width:none] lg:hidden">
+      <nav
+        aria-label="Sections"
+        className="relative flex gap-1.5 overflow-x-auto px-3 pb-2.5 [scrollbar-width:none] lg:hidden"
+      >
         {SECTIONS.map((s) => (
           <a
             key={s.id}
@@ -127,15 +186,18 @@ export function SiteHeader({ palette }: { palette: PaletteData }) {
             className={`inline-flex min-h-9 flex-none items-center whitespace-nowrap rounded-full border px-3 text-[13px] ${
               active === s.id
                 ? "border-rule-strong bg-accent-soft text-accent-text"
-                : "border-rule text-muted"
+                : "border-rule text-muted hover:border-rule-strong hover:text-ink"
             }`}
           >
             {s.label}
           </a>
         ))}
       </nav>
+        </div>
+      </div>
 
+      {/* Outside the moving bar: a transformed parent would break its fixed overlay. */}
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} data={palette} />
-    </div>
+    </>
   );
 }

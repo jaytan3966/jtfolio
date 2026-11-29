@@ -27,7 +27,7 @@ export function ExperienceList({ experiences }: { experiences: Experience[] }) {
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                 <h3 className="text-[19px] font-semibold tracking-[-0.015em]">
                   {e.href ? (
-                    <a href={e.href} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                    <a href={e.href} target="_blank" rel="noopener noreferrer" className="link-slide">
                       {e.company}
                     </a>
                   ) : (

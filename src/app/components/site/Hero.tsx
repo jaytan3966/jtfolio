@@ -46,7 +46,7 @@ export function Hero({ hero, uptime }: { hero: HeroContent; uptime: Uptime | nul
             href={SITE.resumeHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-[52px] items-center gap-2.5 rounded-[10px] bg-accent px-5 text-base font-medium text-on-accent"
+            className="hover-glow inline-flex h-[52px] items-center gap-2.5 rounded-[10px] bg-accent px-5 text-base font-medium text-on-accent"
           >
             <ResumeIcon className="h-[22px] w-[22px]" />
             Résumé
@@ -59,7 +59,7 @@ export function Hero({ hero, uptime }: { hero: HeroContent; uptime: Uptime | nul
               rel="noopener noreferrer"
               aria-label={s.label}
               title={s.label}
-              className="inline-flex h-[52px] w-[52px] items-center justify-center rounded-[10px] border border-rule-strong text-ink transition-colors hover:bg-chip"
+              className={`social social-${s.key} inline-flex h-[52px] w-[52px] items-center justify-center rounded-[10px] border border-rule-strong text-ink`}
             >
               <SocialIcon name={s.key} className="h-7 w-7" />
             </a>

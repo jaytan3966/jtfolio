@@ -46,15 +46,19 @@ function Row({ project, open, onToggle }: { project: ProjectRow; open: boolean; 
         onClick={onToggle}
         aria-expanded={open}
         aria-controls={panelId}
-        className="flex min-h-[60px] w-full flex-wrap items-center gap-x-4 gap-y-1 px-1 py-3.5 text-left"
+        className="group -mx-2 flex min-h-[60px] w-[calc(100%+16px)] flex-wrap items-center gap-x-4 gap-y-1 rounded-lg px-3 py-3.5 text-left transition-colors hover:bg-chip/45"
       >
         <StatusDot status={project.status} />
-        <span className="min-w-0 flex-[1_1_200px] text-base font-medium">{project.name}</span>
+        <span className="min-w-0 flex-[1_1_200px] text-base font-medium transition-transform duration-200 group-hover:translate-x-0.5">{project.name}</span>
         <span className="font-mono text-xs text-faint">last commit {project.lastCommit}</span>
         <span className={`w-[76px] text-right font-mono text-xs font-medium ${STATUS_TEXT[project.status]}`}>
           {STATUS_LABEL[project.status]}
         </span>
-        <ChevronIcon className={`h-4 w-4 flex-none text-faint transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+        <ChevronIcon
+          className={`nudge h-4 w-4 flex-none text-faint transition-[rotate,translate,color] duration-200 group-hover:text-ink ${
+            open ? "rotate-180 group-hover:-translate-y-px" : "group-hover:translate-y-px"
+          }`}
+        />
       </button>
       {presence.mounted && (
         <div className={presence.closing ? "panel-collapse" : "panel-expand"}>
@@ -80,18 +84,18 @@ function Row({ project, open, onToggle }: { project: ProjectRow; open: boolean; 
                 href={project.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-accent-text"
+                className="arrow-nudge group inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-accent-text"
               >
-                View source <ArrowUpRightIcon />
+                <span className="link-slide">View source</span> <ArrowUpRightIcon />
               </a>
               {project.liveUrl && (
                 <a
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-accent-text"
+                  className="arrow-nudge group inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-accent-text"
                 >
-                  Visit site <ArrowUpRightIcon />
+                  <span className="link-slide">Visit site</span> <ArrowUpRightIcon />
                 </a>
               )}
             </div>
