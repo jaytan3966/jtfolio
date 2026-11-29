@@ -16,10 +16,11 @@ export function ExperienceList({ experiences }: { experiences: Experience[] }) {
           <article
             key={e.name}
             id={`exp-${e.name}`}
+            data-brand={e.name.toLowerCase()}
             className="flex scroll-mt-28 flex-wrap gap-x-10 gap-y-2 border-b border-rule py-7"
           >
             <div className="flex-[0_0_160px]">
-              <div className="font-mono text-[28px] font-light leading-none tracking-[-0.03em]">v{n - i}</div>
+              <div className="exp-version font-mono text-[28px] font-light leading-none tracking-[-0.03em]">v{n - i}</div>
               {range && <div className="mt-2 font-mono text-xs text-faint">{range}</div>}
             </div>
             <div className="min-w-0 flex-[1_1_520px]">

@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { SECTIONS, SITE } from "@/config/site";
-import { useTheme } from "@/app/context/themecontext";
 import { CommandPalette, PaletteData, scrollToId } from "./CommandPalette";
-import { MoonIcon, SearchIcon, SunIcon } from "./icons";
+import { SearchIcon } from "./icons";
+import { ThemeMenu } from "./ThemeMenu";
 
 function useActiveSection(): string | null {
   const [active, setActive] = useState<string | null>(null);
@@ -39,7 +39,6 @@ function useActiveSection(): string | null {
 }
 
 export function SiteHeader({ palette }: { palette: PaletteData }) {
-  const { isDarkMode, toggleTheme } = useTheme();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [shortcut, setShortcut] = useState("⌘K");
   const active = useActiveSection();
@@ -107,16 +106,7 @@ export function SiteHeader({ palette }: { palette: PaletteData }) {
               {shortcut}
             </kbd>
           </button>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={isDarkMode ? "Switch to light theme" : "Switch to dark theme"}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-rule text-muted transition-colors hover:text-ink"
-          >
-            {/* Icons switch with CSS so the first paint is already right. */}
-            <MoonIcon className="h-[17px] w-[17px] dark:hidden" />
-            <SunIcon className="hidden h-[17px] w-[17px] dark:block" />
-          </button>
+          <ThemeMenu />
           <a
             href="#contact"
             onClick={go("contact")}

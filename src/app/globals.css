@@ -87,6 +87,145 @@ html[data-theme="light"] {
   color-scheme: light;
 }
 
+/*
+ * Company modes: the same page in each company's brand palette, not a copy of
+ * their sites. Status colors stay green/amber in every mode.
+ */
+html[data-theme="stripe"] {
+  /* cool light surface, navy ink, blurple accent */
+  --bg: #f3f6fb;
+  --card: #fbfcfe;
+  --ink: #061b31;
+  --on-ink: #f3f6fb;
+  --muted: #425466;
+  --faint: #5b6b7f;
+  --rule: #dfe6ef;
+  --rule-strong: #c5d1de;
+  --chip: #e8edf6;
+  --chip-ink: #273951;
+  --placeholder: #dfe6ef;
+  --head-bg: rgba(243, 246, 251, 0.86);
+  --scrim: rgba(6, 27, 49, 0.3);
+
+  --ok-bg: #e3efe6;
+  --ok-text: #17703c;
+  --ok-bar: #22914f;
+  --warn-bar: #d08a1e;
+  --warn-text: #8a5a0b;
+  --danger: #b42318;
+
+  --accent: #533afd;
+  --on-accent: #ffffff;
+  --accent-text: #4b32f0;
+  --accent-soft: rgba(83, 58, 253, 0.09);
+
+  --card-shadow: 0 1px 2px rgba(6, 27, 49, 0.06), 0 16px 36px -18px rgba(6, 27, 49, 0.22);
+  --head-shadow: 0 10px 28px -16px rgba(6, 27, 49, 0.18);
+  --page-layers: radial-gradient(130% 90% at 50% 30%, transparent 62%, rgba(6, 27, 49, 0.06) 100%),
+    radial-gradient(1400px 720px at 50% -12%, rgba(83, 58, 253, 0.1), transparent 70%);
+  --grain-opacity: 0.3;
+  --scrollbar-thumb: #c5d1de;
+  --scrollbar-thumb-hover: #9fb0c3;
+  color-scheme: light;
+}
+
+html[data-theme="visa"] {
+  /* deep Visa navy, gold accent, Visa-blue glow */
+  --bg: #0b1450;
+  --card: #121c5e;
+  --ink: #f4f5fb;
+  --on-ink: #0b1450;
+  --muted: #b8bedf;
+  --faint: #979eca;
+  --rule: #222c6e;
+  --rule-strong: #36418a;
+  --chip: #1a2466;
+  --chip-ink: #d5d9f0;
+  --placeholder: #222c6e;
+  --head-bg: rgba(11, 20, 80, 0.86);
+  --scrim: rgba(2, 6, 30, 0.55);
+
+  --ok-bg: #12291b;
+  --ok-text: #4ade80;
+  --ok-bar: #34c46e;
+  --warn-bar: #e0a33a;
+  --warn-text: #f2b451;
+  --danger: #f87171;
+
+  --accent: #f7b600;
+  --on-accent: #0b1450;
+  --accent-text: #f7b600;
+  --accent-soft: rgba(247, 182, 0, 0.14);
+
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 6px rgba(0, 0, 0, 0.35),
+    0 18px 40px -18px rgba(0, 0, 0, 0.7);
+  --head-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+  --page-layers: radial-gradient(130% 90% at 50% 30%, transparent 60%, rgba(0, 0, 0, 0.32) 100%),
+    radial-gradient(1400px 720px at 50% -12%, rgba(20, 52, 203, 0.45), transparent 70%);
+  --grain-opacity: 0.13;
+  --scrollbar-thumb: #36418a;
+  --scrollbar-thumb-hover: #4a56a6;
+  color-scheme: dark;
+}
+
+html[data-theme="unwrap"] {
+  /* warm cream, licorice ink, blood-orange accent */
+  --bg: #fbf1eb;
+  --card: #fff8f4;
+  --ink: #1d1e30;
+  --on-ink: #fbf1eb;
+  --muted: #5f6070;
+  --faint: #6a6b7c;
+  --rule: #efddd2;
+  --rule-strong: #dfc5b6;
+  --chip: #f6e3d8;
+  --chip-ink: #4a3529;
+  --placeholder: #efddd2;
+  --head-bg: rgba(251, 241, 235, 0.86);
+  --scrim: rgba(29, 30, 48, 0.3);
+
+  --ok-bg: #e3efe6;
+  --ok-text: #17703c;
+  --ok-bar: #22914f;
+  --warn-bar: #d08a1e;
+  --warn-text: #8a5a0b;
+  --danger: #b42318;
+
+  /* dark label on the orange: white on #f6524a is too faint at button size */
+  --accent: #f6524a;
+  --on-accent: #1d1e30;
+  --accent-text: #c0392f;
+  --accent-soft: rgba(246, 82, 74, 0.1);
+
+  --card-shadow: 0 1px 2px rgba(29, 30, 48, 0.06), 0 16px 36px -18px rgba(29, 30, 48, 0.22);
+  --head-shadow: 0 10px 28px -16px rgba(29, 30, 48, 0.18);
+  --page-layers: radial-gradient(130% 90% at 50% 30%, transparent 62%, rgba(70, 40, 20, 0.07) 100%),
+    radial-gradient(1400px 720px at 50% -12%, rgba(228, 122, 84, 0.16), transparent 70%);
+  --grain-opacity: 0.3;
+  --scrollbar-thumb: #dfc5b6;
+  --scrollbar-thumb-hover: #c4a493;
+  color-scheme: light;
+}
+
+/* The theme button shows the active theme's icon from the first paint. */
+.theme-icon {
+  display: none;
+}
+html[data-theme="dark"] .theme-icon-dark,
+html[data-theme="light"] .theme-icon-light,
+html[data-theme="stripe"] .theme-icon-stripe,
+html[data-theme="visa"] .theme-icon-visa,
+html[data-theme="unwrap"] .theme-icon-unwrap {
+  display: block;
+}
+
+/* In a company mode, that company's Experience row picks up the accent. */
+html[data-theme="stripe"] [data-brand="stripe"] .exp-version,
+html[data-theme="visa"] [data-brand="visa"] .exp-version,
+html[data-theme="unwrap"] [data-brand="unwrap"] .exp-version {
+  color: var(--accent-text);
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-card: var(--card);
@@ -234,17 +373,22 @@ body::after {
 /* Equalizer bars, only rendered while a track is actually playing. */
 .eq > span {
   width: 3px;
+  height: 16px;
+  border-radius: 1.5px 1.5px 0 0;
   background: var(--ok-bar);
   transform-origin: bottom;
-  animation: eq 1s ease-in-out infinite;
+  animation: eq 0.9s ease-in-out infinite alternate;
 }
-.eq > span:nth-child(1) { height: 6px; animation-delay: -0.2s; }
-.eq > span:nth-child(2) { height: 12px; animation-delay: -0.5s; }
-.eq > span:nth-child(3) { height: 9px; animation-delay: -0.1s; }
-.eq > span:nth-child(4) { height: 14px; animation-delay: -0.7s; }
+/* Different speeds per bar so the pattern never visibly repeats. */
+.eq > span:nth-child(1) { animation-duration: 0.82s; animation-delay: -0.3s; }
+.eq > span:nth-child(2) { animation-duration: 0.61s; animation-delay: -0.5s; }
+.eq > span:nth-child(3) { animation-duration: 0.97s; animation-delay: -0.1s; }
+.eq > span:nth-child(4) { animation-duration: 0.71s; animation-delay: -0.6s; }
 @keyframes eq {
-  0%, 100% { transform: scaleY(0.35); }
-  50% { transform: scaleY(1); }
+  0% { transform: scaleY(0.2); }
+  35% { transform: scaleY(0.85); }
+  65% { transform: scaleY(0.45); }
+  100% { transform: scaleY(1); }
 }
 
 /* Slow heartbeat on the "operational" dot. */

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useTheme } from "@/app/context/themecontext";
-import { MoonIcon, SunIcon, ArrowUpRightIcon } from "@/app/components/site/icons";
+import { ArrowUpRightIcon } from "@/app/components/site/icons";
+import { ThemeMenu } from "@/app/components/site/ThemeMenu";
 import { logoutAction } from "../actions";
 
 export type AdminSection = "hero" | "experience" | "projects" | "courses" | "resume" | "integrations";
@@ -22,7 +22,6 @@ export function AdminShell({
   counts: Partial<Record<AdminSection, string>>;
   panels: Record<AdminSection, React.ReactNode>;
 }) {
-  const { isDarkMode, toggleTheme } = useTheme();
   const [section, setSection] = useState<AdminSection>("experience");
 
   // Keep the open section in the URL hash so a refresh stays put.
@@ -48,15 +47,7 @@ export function AdminShell({
             <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[2px] bg-ok-bar" />
             jt / admin
           </span>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={isDarkMode ? "Switch to light theme" : "Switch to dark theme"}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:text-ink"
-          >
-            <MoonIcon className="h-4 w-4 dark:hidden" />
-            <SunIcon className="hidden h-4 w-4 dark:block" />
-          </button>
+          <ThemeMenu />
         </div>
         <nav aria-label="Admin sections" className="flex gap-0.5 overflow-x-auto md:flex-col">
           {SECTIONS.map((s) => (

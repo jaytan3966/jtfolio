@@ -1,4 +1,5 @@
 import type { SocialKey } from "@/config/site";
+import type { Theme } from "@/app/context/themecontext";
 
 type IconProps = { className?: string };
 
@@ -62,6 +63,76 @@ export function ResumeIcon({ className = "h-4 w-4" }: IconProps) {
       <path d="M9 17h4" />
     </svg>
   );
+}
+
+/**
+ * Theme icons: one matching set of rounded tiles. The company ones are original
+ * marks that evoke each brand (stripes, a payment card, a feedback bubble);
+ * they are not the companies' logos.
+ */
+export function ThemeIcon({ theme, size = 30 }: { theme: Theme; size?: number }) {
+  const common = { "aria-hidden": true, width: size, height: size, viewBox: "0 0 32 32" };
+  switch (theme) {
+    case "dark":
+      return (
+        <svg {...common}>
+          <rect width="32" height="32" rx="9" fill="#232523" />
+          <circle cx="16" cy="16" r="7.5" fill="#EDEEE8" />
+          <circle cx="20.2" cy="12.2" r="6.4" fill="#232523" />
+        </svg>
+      );
+    case "light":
+      return (
+        <svg {...common}>
+          <rect width="32" height="32" rx="9" fill="#F8F6F0" />
+          <circle cx="16" cy="16" r="4.6" fill="#151512" />
+          <path
+            d="M16 6.5v2.4M16 23.1v2.4M6.5 16h2.4M23.1 16h2.4M9.3 9.3l1.7 1.7M21 21l1.7 1.7M9.3 22.7l1.7-1.7M21 11l1.7-1.7"
+            fill="none"
+            stroke="#151512"
+            strokeWidth={2}
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+    case "stripe":
+      return (
+        <svg {...common}>
+          <rect width="32" height="32" rx="9" fill="#533AFD" />
+          <path d="M10 22.5L13.6 9.5" stroke="#FFFFFF" strokeOpacity={0.55} strokeWidth={3.2} strokeLinecap="round" />
+          <path d="M14.7 22.5L18.3 9.5" stroke="#FFFFFF" strokeWidth={3.2} strokeLinecap="round" />
+          <path d="M19.4 22.5L23 9.5" stroke="#FFFFFF" strokeOpacity={0.55} strokeWidth={3.2} strokeLinecap="round" />
+        </svg>
+      );
+    case "visa":
+      return (
+        <svg {...common}>
+          <rect width="32" height="32" rx="9" fill="#1434CB" />
+          <rect x="6.5" y="9.5" width="19" height="13" rx="2.6" fill="none" stroke="#FFFFFF" strokeWidth={1.8} />
+          <rect x="9.4" y="13.2" width="5.2" height="4" rx="1.1" fill="#F7B600" />
+          <path
+            d="M18.8 13.7a3 3 0 0 1 0 4.6M21.4 12.1a5.6 5.6 0 0 1 0 7.8"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth={1.6}
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+    case "unwrap":
+      return (
+        <svg {...common}>
+          <rect width="32" height="32" rx="9" fill="#F6524A" />
+          <path
+            d="M10 8.5h12a3 3 0 0 1 3 3V18a3 3 0 0 1-3 3h-5.4l-4.1 3.2V21H10a3 3 0 0 1-3-3v-6.5a3 3 0 0 1 3-3z"
+            fill="#FFF4EE"
+          />
+          <rect x="11.4" y="15" width="2.3" height="3" rx="1" fill="#F6524A" />
+          <rect x="14.85" y="13" width="2.3" height="5" rx="1" fill="#F6524A" />
+          <rect x="18.3" y="11.2" width="2.3" height="6.8" rx="1" fill="#F6524A" />
+        </svg>
+      );
+  }
 }
 
 const SOCIAL_PATHS: Record<SocialKey, string> = {

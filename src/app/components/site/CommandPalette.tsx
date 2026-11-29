@@ -2,7 +2,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { SITE, SOCIALS } from "@/config/site";
 import type { ProjectStatus } from "@/lib/content";
-import { useTheme } from "@/app/context/themecontext";
+import { THEMES, THEME_LABELS, useTheme } from "@/app/context/themecontext";
 import { SearchIcon } from "./icons";
 import { StatusDot } from "./StatusDot";
 import { usePresence } from "./usePresence";
@@ -41,7 +41,7 @@ export function CommandPalette({
   onClose: () => void;
   data: PaletteData;
 }) {
-  const { isDarkMode, toggleTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -98,12 +98,12 @@ export function CommandPalette({
             hint: "pdf",
             run: () => after(() => window.open(SITE.resumeHref, "_blank", "noopener")),
           },
-          {
-            key: "a:theme",
-            label: `Switch to ${isDarkMode ? "light" : "dark"} theme`,
+          ...THEMES.filter((t) => t !== theme).map((t) => ({
+            key: `t:${t}`,
+            label: `Theme: ${THEME_LABELS[t]}`,
             hint: "theme",
-            run: () => after(toggleTheme),
-          },
+            run: () => after(() => setTheme(t)),
+          })),
           ...SOCIALS.map((s) => ({
             key: `a:${s.key}`,
             label: `Open ${s.label}`,
@@ -124,7 +124,7 @@ export function CommandPalette({
       .filter((g) => g.items.length > 0);
     // `after` only closes over onClose, which is stable for a given open state.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, query, isDarkMode, toggleTheme]);
+  }, [data, query, theme, setTheme]);
 
   const flat = useMemo(() => groups.flatMap((g) => g.items), [groups]);
 

@@ -48,9 +48,9 @@ export const viewport: Viewport = {
 
 /*
  * Runs before first paint so the saved theme is applied without a flash.
- * Dark is the default; only an explicit saved "light" switches it.
+ * Dark is the default; any other saved choice must be one of the known themes.
  */
-const themeScript = `(function(){try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t==="light"?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}})();`;
+const themeScript = `(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");d.dataset.theme=["light","stripe","visa","unwrap"].indexOf(t)>-1?t:"dark";}catch(e){d.dataset.theme="dark";}})();`;
 
 export default function RootLayout({
   children,
