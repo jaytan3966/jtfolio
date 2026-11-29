@@ -3,6 +3,7 @@ import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import {
   DeleteCommand,
   DynamoDBDocumentClient,
+  GetCommand,
   PutCommand,
   QueryCommand,
 } from "@aws-sdk/lib-dynamodb";
@@ -55,6 +56,38 @@ export async function putItem(item: DynamoDBItem): Promise<void> {
     }),
   );
   revalidateTag(itemsTag(item.entityType));
+}
+
+export async function getItem(entityType: string, name: string): Promise<DynamoDBItem | null> {
+  const response = await docClient.send(
+    new GetCommand({
+      TableName: TABLE_NAME,
+      Key: { entityType, name },
+    }),
+  );
+  return (response.Item as DynamoDBItem | undefined) ?? null;
+}
+
+/**
+ * Saves `fields` onto an existing item without dropping attributes the caller
+ * didn't send. Older admin forms only send the fields they know about, so a
+ * plain put would silently erase newer fields like dates or flags.
+ * Fields set to `undefined` are left as they are; `null` removes them.
+ */
+export async function mergeItem(
+  entityType: string,
+  name: string,
+  fields: Record<string, unknown>,
+): Promise<DynamoDBItem> {
+  const existing = (await getItem(entityType, name)) ?? { entityType, name };
+  const merged: DynamoDBItem = { ...existing, entityType, name };
+  for (const [key, value] of Object.entries(fields)) {
+    if (value === undefined) continue;
+    if (value === null) delete merged[key];
+    else merged[key] = value;
+  }
+  await putItem(merged);
+  return merged;
 }
 
 export async function createItemIfNotExists(item: DynamoDBItem): Promise<boolean> {

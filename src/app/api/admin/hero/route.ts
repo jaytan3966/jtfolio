@@ -1,22 +1,34 @@
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth-utils";
-import { getItems, putItem } from "@/lib/db";
+import { getItems, mergeItem } from "@/lib/db";
+import { HERO_NAME } from "@/lib/content";
+import { FieldError, asBody, optNullableString, optStringArray } from "@/lib/validate";
 
 const ENTITY_TYPE = "HERO";
-const NAME = "main";
 
-type HeroUpdate = {
-  paragraphs: string[];
-};
-
-function validate(body: unknown): HeroUpdate | string {
-  if (!body || typeof body !== "object") return "Invalid body";
-  const b = body as Record<string, unknown>;
-  if (!Array.isArray(b.paragraphs) || !b.paragraphs.every((p) => typeof p === "string"))
-    return "paragraphs must be an array of strings";
-  const paragraphs = (b.paragraphs as string[]).map((p) => p.trim()).filter(Boolean);
-  if (paragraphs.length === 0) return "At least one paragraph is required";
-  return { paragraphs };
+/**
+ * Accepts the new fields (hook, facts, offHours) and the old `paragraphs`.
+ * Only what's sent changes; null or "" clears a field. The photo is set by
+ * POST /api/admin/upload with entityType "profile", not here.
+ */
+function validate(body: unknown): Record<string, unknown> {
+  const b = asBody(body);
+  const fields: Record<string, unknown> = {
+    hook: optNullableString(b, "hook"),
+    facts: optNullableString(b, "facts"),
+    offHours: optNullableString(b, "offHours"),
+    paragraphs: optStringArray(b, "paragraphs"),
+  };
+  // The photo can only be removed here (photoKey: null); uploads set it.
+  if (b.photoKey !== undefined) {
+    if (b.photoKey !== null) throw new FieldError("photoKey can only be cleared here; upload a photo instead");
+    fields.photoKey = null;
+  }
+  if (Object.values(fields).every((v) => v === undefined)) throw new FieldError("Nothing to update");
+  if (Array.isArray(fields.paragraphs) && fields.paragraphs.length === 0) {
+    throw new FieldError("At least one paragraph is required");
+  }
+  return fields;
 }
 
 export async function GET() {
@@ -26,7 +38,9 @@ export async function GET() {
   try {
     const items = await getItems(ENTITY_TYPE);
     // Authenticated + always live: never cached anywhere.
-    return NextResponse.json(items[0] ?? null, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json(items.find((i) => i.name === HERO_NAME) ?? items[0] ?? null, {
+      headers: { "Cache-Control": "no-store" },
+    });
   } catch (err) {
     console.error("GET /api/admin/hero", err);
     return NextResponse.json({ error: "Failed to load hero" }, { status: 500 });
@@ -37,21 +51,17 @@ export async function PUT(request: Request) {
   const guard = await requireAuth();
   if (guard) return guard;
 
-  let body: unknown;
+  let fields: Record<string, unknown>;
   try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
-  }
-
-  const parsed = validate(body);
-  if (typeof parsed === "string") {
-    return NextResponse.json({ error: parsed }, { status: 400 });
+    fields = validate(await request.json());
+  } catch (err) {
+    const message = err instanceof FieldError ? err.message : "Invalid JSON";
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 
   try {
-    await putItem({ entityType: ENTITY_TYPE, name: NAME, ...parsed });
-    return NextResponse.json({ ok: true });
+    const item = await mergeItem(ENTITY_TYPE, HERO_NAME, fields);
+    return NextResponse.json({ ok: true, item });
   } catch (err) {
     console.error("PUT /api/admin/hero", err);
     return NextResponse.json({ error: "Failed to update hero" }, { status: 500 });

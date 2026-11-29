@@ -11,6 +11,7 @@ type CourseInput = {
   lessons: string[];
   href: string;
   rigor: number;
+  published?: boolean;
 };
 
 function validate(body: unknown): CourseInput | string {
@@ -23,6 +24,7 @@ function validate(body: unknown): CourseInput | string {
     return "lessons must be an array of strings";
   if (typeof b.href !== "string") return "href must be a string";
   if (typeof b.rigor !== "number") return "rigor must be a number";
+  if (b.published !== undefined && typeof b.published !== "boolean") return "published must be true or false";
 
   return {
     name: b.name.trim(),
@@ -31,6 +33,7 @@ function validate(body: unknown): CourseInput | string {
     lessons: b.lessons as string[],
     href: b.href,
     rigor: b.rigor,
+    ...(typeof b.published === "boolean" ? { published: b.published } : {}),
   };
 }
 

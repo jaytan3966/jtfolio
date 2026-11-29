@@ -1,33 +1,38 @@
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth-utils";
-import { deleteItem, putItem } from "@/lib/db";
+import { deleteItem, getItem, mergeItem } from "@/lib/db";
+import {
+  FieldError,
+  asBody,
+  optBool,
+  optMonth,
+  optNullableString,
+  optNumber,
+  optString,
+  optStringArray,
+} from "@/lib/validate";
 
 const ENTITY_TYPE = "EXPERIENCE";
 
-type ExperienceUpdate = {
-  title: string;
-  description: string;
-  skills: string[];
-  href: string;
-  rank?: number;
-};
-
-function validate(body: unknown): ExperienceUpdate | string {
-  if (!body || typeof body !== "object") return "Invalid body";
-  const b = body as Record<string, unknown>;
-  if (typeof b.title !== "string") return "title must be a string";
-  if (typeof b.description !== "string") return "description must be a string";
-  if (!Array.isArray(b.skills) || !b.skills.every((s) => typeof s === "string"))
-    return "skills must be an array of strings";
-  if (typeof b.href !== "string") return "href must be a string";
-  if (b.rank !== undefined && typeof b.rank !== "number") return "rank must be a number";
-
+/**
+ * Every field is optional: only what the caller sends is changed, so the old
+ * edit modal (which doesn't know about dates or drafts) can't erase them.
+ * Send null to clear a field.
+ */
+function validate(body: unknown): Record<string, unknown> {
+  const b = asBody(body);
   return {
-    title: b.title,
-    description: b.description,
-    skills: b.skills as string[],
-    href: b.href,
-    rank: b.rank as number | undefined,
+    title: optString(b, "title"),
+    description: optString(b, "description"),
+    skills: optStringArray(b, "skills"),
+    href: optString(b, "href"),
+    company: optNullableString(b, "company"),
+    start: optMonth(b, "start"),
+    end: optMonth(b, "end"),
+    current: optBool(b, "current"),
+    published: optBool(b, "published"),
+    order: optNumber(b, "order"),
+    rank: optNumber(b, "rank"),
   };
 }
 
@@ -41,21 +46,20 @@ export async function PUT(
   const { name } = await params;
   if (!name) return NextResponse.json({ error: "Missing name" }, { status: 400 });
 
-  let body: unknown;
+  let fields: Record<string, unknown>;
   try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
-  }
-
-  const parsed = validate(body);
-  if (typeof parsed === "string") {
-    return NextResponse.json({ error: parsed }, { status: 400 });
+    fields = validate(await request.json());
+  } catch (err) {
+    const message = err instanceof FieldError ? err.message : "Invalid JSON";
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 
   try {
-    await putItem({ entityType: ENTITY_TYPE, name, ...parsed });
-    return NextResponse.json({ ok: true });
+    if (!(await getItem(ENTITY_TYPE, name))) {
+      return NextResponse.json({ error: `No experience named "${name}"` }, { status: 404 });
+    }
+    const item = await mergeItem(ENTITY_TYPE, name, fields);
+    return NextResponse.json({ ok: true, item });
   } catch (err) {
     console.error("PUT /api/admin/experiences/[name]", err);
     return NextResponse.json({ error: "Failed to update experience" }, { status: 500 });

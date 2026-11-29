@@ -1,33 +1,20 @@
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth-utils";
-import { deleteItem, putItem } from "@/lib/db";
+import { deleteItem, getItem, mergeItem } from "@/lib/db";
+import { FieldError, asBody, optBool, optNumber, optString, optStringArray } from "@/lib/validate";
 
 const ENTITY_TYPE = "COURSES";
 
-type CourseUpdate = {
-  courseTitle: string;
-  description: string;
-  lessons: string[];
-  href: string;
-  rigor: number;
-};
-
-function validate(body: unknown): CourseUpdate | string {
-  if (!body || typeof body !== "object") return "Invalid body";
-  const b = body as Record<string, unknown>;
-  if (typeof b.courseTitle !== "string") return "courseTitle must be a string";
-  if (typeof b.description !== "string") return "description must be a string";
-  if (!Array.isArray(b.lessons) || !b.lessons.every((s) => typeof s === "string"))
-    return "lessons must be an array of strings";
-  if (typeof b.href !== "string") return "href must be a string";
-  if (typeof b.rigor !== "number") return "rigor must be a number";
-
+/** All fields optional; only what's sent changes (see experiences/[name]). */
+function validate(body: unknown): Record<string, unknown> {
+  const b = asBody(body);
   return {
-    courseTitle: b.courseTitle,
-    description: b.description,
-    lessons: b.lessons as string[],
-    href: b.href,
-    rigor: b.rigor,
+    courseTitle: optString(b, "courseTitle"),
+    description: optString(b, "description"),
+    lessons: optStringArray(b, "lessons"),
+    href: optString(b, "href"),
+    rigor: optNumber(b, "rigor"),
+    published: optBool(b, "published"),
   };
 }
 
@@ -41,21 +28,20 @@ export async function PUT(
   const { name } = await params;
   if (!name) return NextResponse.json({ error: "Missing name" }, { status: 400 });
 
-  let body: unknown;
+  let fields: Record<string, unknown>;
   try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
-  }
-
-  const parsed = validate(body);
-  if (typeof parsed === "string") {
-    return NextResponse.json({ error: parsed }, { status: 400 });
+    fields = validate(await request.json());
+  } catch (err) {
+    const message = err instanceof FieldError ? err.message : "Invalid JSON";
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 
   try {
-    await putItem({ entityType: ENTITY_TYPE, name, ...parsed });
-    return NextResponse.json({ ok: true });
+    if (!(await getItem(ENTITY_TYPE, name))) {
+      return NextResponse.json({ error: `No course named "${name}"` }, { status: 404 });
+    }
+    const item = await mergeItem(ENTITY_TYPE, name, fields);
+    return NextResponse.json({ ok: true, item });
   } catch (err) {
     console.error("PUT /api/admin/courses/[name]", err);
     return NextResponse.json({ error: "Failed to update course" }, { status: 500 });

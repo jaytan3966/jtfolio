@@ -1,37 +1,38 @@
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth-utils";
 import { createItemIfNotExists, getItems } from "@/lib/db";
+import {
+  FieldError,
+  asBody,
+  defined,
+  optBool,
+  optMonth,
+  optNullableString,
+  optNumber,
+  optString,
+  optStringArray,
+} from "@/lib/validate";
 
 const ENTITY_TYPE = "EXPERIENCE";
 
-type ExperienceInput = {
-  name: string;
-  title: string;
-  description: string;
-  skills: string[];
-  href: string;
-  rank?: number;
-};
-
-function validate(body: unknown): ExperienceInput | string {
-  if (!body || typeof body !== "object") return "Invalid body";
-  const b = body as Record<string, unknown>;
-  if (typeof b.name !== "string" || !b.name.trim()) return "name is required";
-  if (typeof b.title !== "string") return "title must be a string";
-  if (typeof b.description !== "string") return "description must be a string";
-  if (!Array.isArray(b.skills) || !b.skills.every((s) => typeof s === "string"))
-    return "skills must be an array of strings";
-  if (typeof b.href !== "string") return "href must be a string";
-  if (b.rank !== undefined && typeof b.rank !== "number") return "rank must be a number";
-
-  return {
-    name: b.name.trim(),
-    title: b.title,
-    description: b.description,
-    skills: b.skills as string[],
-    href: b.href,
-    rank: b.rank as number | undefined,
-  };
+function validate(body: unknown) {
+  const b = asBody(body);
+  const name = optString(b, "name")?.trim();
+  if (!name) throw new FieldError("name is required");
+  return defined({
+    name,
+    title: optString(b, "title") ?? "",
+    description: optString(b, "description") ?? "",
+    skills: optStringArray(b, "skills") ?? [],
+    href: optString(b, "href") ?? "",
+    company: optNullableString(b, "company") ?? undefined,
+    start: optMonth(b, "start") ?? undefined,
+    end: optMonth(b, "end") ?? undefined,
+    current: optBool(b, "current"),
+    published: optBool(b, "published"),
+    order: optNumber(b, "order") ?? undefined,
+    rank: optNumber(b, "rank") ?? undefined,
+  });
 }
 
 export async function GET() {
@@ -52,23 +53,16 @@ export async function POST(request: Request) {
   const guard = await requireAuth();
   if (guard) return guard;
 
-  let body: unknown;
+  let parsed: ReturnType<typeof validate>;
   try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
-  }
-
-  const parsed = validate(body);
-  if (typeof parsed === "string") {
-    return NextResponse.json({ error: parsed }, { status: 400 });
+    parsed = validate(await request.json());
+  } catch (err) {
+    const message = err instanceof FieldError ? err.message : "Invalid JSON";
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 
   try {
-    const created = await createItemIfNotExists({
-      entityType: ENTITY_TYPE,
-      ...parsed,
-    });
+    const created = await createItemIfNotExists({ entityType: ENTITY_TYPE, ...parsed, name: parsed.name! });
     if (!created) {
       return NextResponse.json(
         { error: `An experience named "${parsed.name}" already exists` },
