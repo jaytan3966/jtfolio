@@ -16,11 +16,11 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "72px 80px",
-          background: "#0e0f0e",
-          color: "#ecebe6",
+          background: "#1b1c1b",
+          color: "#edeee8",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 28, color: "#8a887f" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 28, color: "#92958c" }}>
           <div style={{ width: 18, height: 18, borderRadius: 4, background: "#34c46e" }} />
           jaydentan.vercel.app
         </div>
@@ -44,7 +44,7 @@ export default function OpengraphImage() {
           <div style={{ fontSize: 132, fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 1 }}>
             Jayden Tan
           </div>
-          <div style={{ fontSize: 34, color: "#a3a199" }}>
+          <div style={{ fontSize: 34, color: "#a9aba3" }}>
             CS at UC Santa Barbara · backend and infrastructure
           </div>
         </div>

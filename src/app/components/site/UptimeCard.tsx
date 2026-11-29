@@ -23,7 +23,7 @@ export function UptimeCard({ uptime }: { uptime: Uptime | null }) {
     : "Uptime monitoring isn't connected yet";
 
   return (
-    <div className="rounded-xl border border-rule bg-card p-6">
+    <div className="rounded-xl border border-rule bg-card p-6 shadow-card">
       <div className="text-sm text-muted">Site uptime, last 90 days</div>
       <div className="mt-3 font-mono text-[56px] font-light leading-none tracking-[-0.04em]">
         {uptime ? `${uptime.percent.toFixed(2)}%` : "—"}

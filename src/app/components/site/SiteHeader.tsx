@@ -62,7 +62,7 @@ export function SiteHeader({ palette }: { palette: PaletteData }) {
   };
 
   return (
-    <div className="sticky top-0 z-40 border-b border-rule bg-head-bg backdrop-blur-md">
+    <div className="sticky top-0 z-40 border-b border-rule bg-head-bg shadow-head backdrop-blur-md">
       <header className="mx-auto flex max-w-[1240px] items-center justify-between gap-5 px-4 py-3 sm:px-10 sm:py-4">
         <a
           href="#top"

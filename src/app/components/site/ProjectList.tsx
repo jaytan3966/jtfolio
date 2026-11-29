@@ -28,7 +28,7 @@ function Demo({ project }: { project: ProjectRow }) {
       src={project.gifUrl}
       alt={`Demo of ${project.name}`}
       loading="lazy"
-      className="aspect-[16/10] w-full rounded-[10px] border border-rule bg-placeholder object-cover"
+      className="aspect-[16/10] w-full rounded-[10px] border border-rule bg-placeholder object-cover shadow-card"
     />
   );
 }

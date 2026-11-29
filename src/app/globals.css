@@ -10,19 +10,28 @@
  */
 :root,
 html[data-theme="dark"] {
-  --bg: #0e0f0e;
-  --card: #151615;
-  --ink: #ecebe6;
-  --on-ink: #0e0f0e;
-  --muted: #a3a199;
-  --faint: #8a887f;
-  --rule: #262825;
-  --rule-strong: #3b3e3a;
-  --chip: #1f211f;
-  --chip-ink: #c9c7bf;
-  --placeholder: #2a2c29;
-  --head-bg: rgba(14, 15, 14, 0.82);
+  /* charcoal: a surface rather than a void */
+  --bg: #1b1c1b;
+  --card: #232523;
+  --ink: #edeee8;
+  --on-ink: #1b1c1b;
+  --muted: #a9aba3;
+  --faint: #92958c;
+  --rule: #2f322f;
+  --rule-strong: #454945;
+  --chip: #2a2d2a;
+  --chip-ink: #d0d2ca;
+  --placeholder: #343734;
+  --head-bg: rgba(27, 28, 27, 0.84);
   --scrim: rgba(0, 0, 0, 0.55);
+
+  /* depth: lit-from-above highlight, then a close and a far shadow */
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 6px rgba(0, 0, 0, 0.35),
+    0 18px 40px -18px rgba(0, 0, 0, 0.7);
+  --head-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+  --page-layers: radial-gradient(130% 90% at 50% 30%, transparent 60%, rgba(0, 0, 0, 0.32) 100%),
+    radial-gradient(1400px 720px at 50% -12%, rgba(255, 255, 255, 0.045), transparent 70%);
+  --grain-opacity: 0.13;
 
   /* status colors never change with the theme's accent */
   --ok-bg: #12291b;
@@ -38,25 +47,33 @@ html[data-theme="dark"] {
   --accent-text: var(--ink);
   --accent-soft: var(--chip);
 
-  --scrollbar-thumb: #3b3e3a;
-  --scrollbar-thumb-hover: #565a55;
+  --scrollbar-thumb: #454945;
+  --scrollbar-thumb-hover: #5c615c;
   color-scheme: dark;
 }
 
 html[data-theme="light"] {
-  --bg: #f4f3ee;
-  --card: #fbfaf7;
-  --ink: #141413;
-  --on-ink: #f4f3ee;
-  --muted: #5c5a53;
-  --faint: #6f6d66;
-  --rule: #dcd9cf;
-  --rule-strong: #c2bfb4;
-  --chip: #e8e6de;
-  --chip-ink: #3e3c36;
-  --placeholder: #dcd9cf;
-  --head-bg: rgba(244, 243, 238, 0.86);
+  /* warm paper */
+  --bg: #f1eee5;
+  --card: #f8f6f0;
+  --ink: #151512;
+  --on-ink: #f1eee5;
+  --muted: #5a574f;
+  --faint: #66635b;
+  --rule: #ddd8cb;
+  --rule-strong: #c4beaf;
+  --chip: #e7e3d8;
+  --chip-ink: #3d3a33;
+  --placeholder: #ddd8cb;
+  --head-bg: rgba(241, 238, 229, 0.86);
   --scrim: rgba(20, 20, 19, 0.3);
+
+  /* warm-tinted shadows read as paper lifting, not gray smudges */
+  --card-shadow: 0 1px 2px rgba(40, 32, 16, 0.06), 0 16px 36px -18px rgba(40, 32, 16, 0.22);
+  --head-shadow: 0 10px 28px -16px rgba(40, 32, 16, 0.2);
+  --page-layers: radial-gradient(130% 90% at 50% 30%, transparent 62%, rgba(70, 58, 30, 0.07) 100%),
+    radial-gradient(1400px 720px at 50% -12%, rgba(255, 255, 255, 0.55), transparent 70%);
+  --grain-opacity: 0.3;
 
   --ok-bg: #e3efe6;
   --ok-text: #17703c;
@@ -65,8 +82,8 @@ html[data-theme="light"] {
   --warn-text: #8a5a0b;
   --danger: #b42318;
 
-  --scrollbar-thumb: #c2bfb4;
-  --scrollbar-thumb-hover: #9e9b91;
+  --scrollbar-thumb: #c4beaf;
+  --scrollbar-thumb-hover: #a09a8b;
   color-scheme: light;
 }
 
@@ -97,6 +114,9 @@ html[data-theme="light"] {
 
   --font-sans: var(--font-bricolage), system-ui, sans-serif;
   --font-mono: var(--font-martian), ui-monospace, monospace;
+
+  --shadow-card: var(--card-shadow);
+  --shadow-head: var(--head-shadow);
 }
 
 html {
@@ -107,10 +127,32 @@ html {
 }
 
 body {
-  background: var(--bg);
+  /* Edge vignette + a soft lift at the top, pinned to the viewport. */
+  background: var(--page-layers), var(--bg);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-sans);
   overflow-x: hidden;
+}
+
+/* Static film grain over everything. One small tiling image; it never moves,
+   and it ignores the pointer so nothing underneath becomes unclickable. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  background: url("/grain.png") repeat;
+  background-size: 160px 160px;
+  mix-blend-mode: overlay;
+  opacity: var(--grain-opacity);
+}
+
+@media print {
+  body::after {
+    display: none;
+  }
 }
 
 /* Sections receive focus when jumped to (for keyboard and screen readers),

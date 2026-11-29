@@ -30,7 +30,7 @@ export function Telemetry({ data }: { data: TelemetryData }) {
   return (
     <section id="live" aria-labelledby="live-title" className="mx-auto max-w-[1240px] scroll-mt-28 px-5 pt-14 sm:px-10 sm:pt-[88px]">
       <SectionHeading id="live-title" title="Live telemetry" meta={data.updatedAgo ? `updated ${data.updatedAgo}` : undefined} />
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] border-l border-rule">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] border-l border-rule bg-card shadow-card">
         <Tile label="Last commit" source="GitHub">
           {lastCommit ? (
             <>
