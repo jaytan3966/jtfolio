@@ -265,7 +265,7 @@ async function fetchRepos(): Promise<GitHubRepo[]> {
 }
 
 /** Repo list shared across visitors; GitHub is asked at most every 10 minutes. */
-const getReposCached = unstable_cache(fetchRepos, ["github-repos", GITHUB_USER], {
+export const getReposCached = unstable_cache(fetchRepos, ["github-repos", GITHUB_USER], {
   tags: ["github"],
   revalidate: GITHUB_REVALIDATE_SECONDS,
 });

@@ -26,10 +26,18 @@ export function Hero({ hero, uptime }: { hero: HeroContent; uptime: Uptime | nul
               className="h-14 w-14 flex-none rounded-full border border-rule-strong object-cover sm:h-[72px] sm:w-[72px]"
             />
           )}
-          <p className="inline-flex items-center gap-2.5 rounded-full bg-ok-bg py-1.5 pl-2.5 pr-3 font-mono text-[13px] font-medium text-ok-text">
-            <span aria-hidden="true" className="status-pulse h-2 w-2 rounded-full bg-ok-bar" />
-            All systems operational
-          </p>
+          {/* Amber only when the latest uptime check failed; this page rendering is itself a pass. */}
+          {uptime?.lastCheckOk === false ? (
+            <p className="inline-flex items-center gap-2.5 rounded-full border border-rule-strong py-1.5 pl-2.5 pr-3 font-mono text-[13px] font-medium text-warn-text">
+              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-warn-bar" />
+              Recovering from an outage
+            </p>
+          ) : (
+            <p className="inline-flex items-center gap-2.5 rounded-full bg-ok-bg py-1.5 pl-2.5 pr-3 font-mono text-[13px] font-medium text-ok-text">
+              <span aria-hidden="true" className="status-pulse h-2 w-2 rounded-full bg-ok-bar" />
+              All systems operational
+            </p>
+          )}
         </div>
 
         <h1

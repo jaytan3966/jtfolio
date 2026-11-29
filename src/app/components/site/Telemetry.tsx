@@ -1,17 +1,40 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import type { Telemetry as TelemetryData } from "@/lib/telemetry";
+import { relativeTime } from "@/lib/format";
 import { SectionHeading } from "./SectionHeading";
 
-/** Each tile is filled in by step 5; null renders a quiet "not connected" state. */
-export type TelemetryData = {
-  lastCommit: { message: string; repo: string; sha: string; ago: string } | null;
-  lastDeploy: { sha: string; target: string; builtIn: string | null; ago: string } | null;
-  latency: { p50Ms: number; cacheHitPercent: number | null } | null;
-  nowPlaying: { track: string; artist: string; albumArt: string | null; isPlaying: boolean } | null;
-  updatedAgo: string | null;
-};
+const POLL_MS = 60_000;
 
-function Tile({ label, source, children }: { label: string; source: string; children: React.ReactNode }) {
+/** Briefly highlights a tile when its value changes between polls. */
+function useFlash(value: unknown): boolean {
+  const key = JSON.stringify(value);
+  const prev = useRef(key);
+  const [flash, setFlash] = useState(false);
+  useEffect(() => {
+    if (prev.current === key) return;
+    prev.current = key;
+    setFlash(true);
+    const t = window.setTimeout(() => setFlash(false), 1200);
+    return () => window.clearTimeout(t);
+  }, [key]);
+  return flash;
+}
+
+function Tile({
+  label,
+  source,
+  value,
+  children,
+}: {
+  label: string;
+  source: string;
+  value: unknown;
+  children: React.ReactNode;
+}) {
+  const flash = useFlash(value);
   return (
-    <div className="border-b border-r border-rule p-5">
+    <div className={`border-b border-r border-rule p-5 ${flash ? "tile-flash" : ""}`}>
       <div className="flex justify-between font-mono text-xs uppercase tracking-[0.06em] text-faint">
         <span>{label}</span>
         <span>{source}</span>
@@ -25,62 +48,111 @@ function NotConnected() {
   return <div className="mt-3.5 font-mono text-sm text-faint">Not connected yet</div>;
 }
 
-export function Telemetry({ data }: { data: TelemetryData }) {
+export function Telemetry({ initial }: { initial: TelemetryData }) {
+  const [data, setData] = useState(initial);
+  const [fetchedAt, setFetchedAt] = useState(() => Date.parse(initial.generatedAt));
+  // Starts at the server's clock so the first client render matches the HTML.
+  const [now, setNow] = useState(() => Date.parse(initial.generatedAt));
+
+  useEffect(() => {
+    let cancelled = false;
+    const refresh = async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const res = await fetch("/api/telemetry");
+        if (!res.ok) return;
+        const next = (await res.json()) as TelemetryData;
+        if (!cancelled) {
+          setData(next);
+          setFetchedAt(Date.now());
+        }
+      } catch {
+        // keep showing the last good data
+      }
+    };
+    refresh();
+    const poll = window.setInterval(refresh, POLL_MS);
+    const tick = window.setInterval(() => setNow(Date.now()), 5_000);
+    const onVisible = () => document.visibilityState === "visible" && refresh();
+    document.addEventListener("visibilitychange", onVisible);
+    setNow(Date.now());
+    return () => {
+      cancelled = true;
+      window.clearInterval(poll);
+      window.clearInterval(tick);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
+
   const { lastCommit, lastDeploy, latency, nowPlaying } = data;
+  const updated = relativeTime(new Date(fetchedAt).toISOString(), Math.max(now, fetchedAt));
+
   return (
     <section id="live" aria-labelledby="live-title" className="mx-auto max-w-[1240px] scroll-mt-28 px-5 pt-14 sm:px-10 sm:pt-[88px]">
-      <SectionHeading id="live-title" title="Live telemetry" meta={data.updatedAgo ? `updated ${data.updatedAgo}` : undefined} />
+      <SectionHeading id="live-title" title="Live telemetry" meta={`updated ${updated}`} />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] border-l border-rule bg-card shadow-card">
-        <Tile label="Last commit" source="GitHub">
+        <Tile label="Last commit" source="GitHub" value={lastCommit}>
           {lastCommit ? (
             <>
-              <div className="mt-3.5 font-mono text-sm leading-normal">{lastCommit.message}</div>
+              <a
+                href={lastCommit.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3.5 line-clamp-2 block font-mono text-sm leading-normal hover:underline"
+              >
+                {lastCommit.message}
+              </a>
               <div className="mt-2.5 font-mono text-xs text-faint">
-                {lastCommit.repo} · {lastCommit.sha} · {lastCommit.ago}
+                {lastCommit.repo} · {lastCommit.sha} · {relativeTime(lastCommit.at, now)}
               </div>
             </>
           ) : (
             <NotConnected />
           )}
         </Tile>
-        <Tile label="Last deploy" source="Vercel">
+
+        <Tile label="Last deploy" source="Vercel" value={lastDeploy}>
           {lastDeploy ? (
             <>
               <div className="mt-3.5 flex items-center gap-2 font-mono text-sm font-medium text-ok-text">
                 <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ok-bar" />
                 Ready
               </div>
-              <div className="mt-2 font-mono text-sm">
+              <div className="mt-2 truncate font-mono text-sm" title={lastDeploy.message ?? undefined}>
                 {lastDeploy.sha} → {lastDeploy.target}
               </div>
               <div className="mt-2.5 font-mono text-xs text-faint">
-                {lastDeploy.builtIn ? `built in ${lastDeploy.builtIn} · ` : ""}
-                {lastDeploy.ago}
+                {lastDeploy.ref ? `${lastDeploy.ref} · ` : ""}
+                {lastDeploy.builtAt ? `deployed ${relativeTime(lastDeploy.builtAt, now)}` : "deployed"}
               </div>
             </>
           ) : (
             <NotConnected />
           )}
         </Tile>
-        <Tile label="API latency" source="this site">
+
+        <Tile label="API latency" source="this site" value={latency?.medianMs}>
           {latency ? (
             <>
               <div className="mt-2.5 font-mono text-[40px] font-light leading-tight tracking-[-0.03em]">
-                {latency.p50Ms}
+                {latency.medianMs}
                 <span className="text-lg text-faint"> ms</span>
               </div>
-              <div className="mt-2.5 font-mono text-xs text-faint">
-                p50 · /api/db
-                {latency.cacheHitPercent !== null ? ` · cache hit ${latency.cacheHitPercent}%` : ""}
-              </div>
+              <div className="mt-2.5 font-mono text-xs text-faint">DynamoDB read · median of {latency.samples}</div>
             </>
           ) : (
             <NotConnected />
           )}
         </Tile>
-        <Tile label="Now playing" source="Spotify">
+
+        <Tile label="Now playing" source="Spotify" value={nowPlaying}>
           {nowPlaying ? (
-            <div className="mt-3.5 flex items-center gap-3">
+            <a
+              href={nowPlaying.url ?? undefined}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3.5 flex items-center gap-3"
+            >
               {nowPlaying.albumArt ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={nowPlaying.albumArt} alt="" width={44} height={44} className="h-11 w-11 flex-none rounded" />
@@ -94,7 +166,15 @@ export function Telemetry({ data }: { data: TelemetryData }) {
                   {nowPlaying.isPlaying ? "" : " · last played"}
                 </div>
               </div>
-            </div>
+              {nowPlaying.isPlaying && (
+                <span aria-label="Playing now" role="img" className="eq ml-auto flex h-3.5 flex-none items-end gap-0.5">
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                </span>
+              )}
+            </a>
           ) : (
             <NotConnected />
           )}

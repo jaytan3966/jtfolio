@@ -1,5 +1,6 @@
-export type UptimeDay = "ok" | "degraded" | "down" | "none";
-export type Uptime = { percent: number; days: UptimeDay[] };
+import type { Uptime, UptimeDay } from "@/lib/telemetry";
+
+export type { Uptime };
 
 const DAYS = 90;
 
@@ -10,7 +11,7 @@ const BAR: Record<UptimeDay, string> = {
   none: "bg-rule-strong",
 };
 
-/** 90-day uptime. Renders an empty, clearly-labelled state until monitoring exists (step 5). */
+/** 90-day uptime from the uptime-checker Lambda; an empty, labelled state until it reports in. */
 export function UptimeCard({ uptime }: { uptime: Uptime | null }) {
   const days: UptimeDay[] = uptime?.days.slice(-DAYS) ?? [];
   while (days.length < DAYS) days.unshift("none");

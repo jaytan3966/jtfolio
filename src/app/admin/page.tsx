@@ -11,6 +11,8 @@ import {
 } from "@/lib/content";
 import { relativeTime } from "@/lib/format";
 import { resumeExists } from "@/lib/s3";
+import { spotifyConfigured, spotifyConnectedAt } from "@/lib/spotify";
+import { getUptime, type Uptime } from "@/lib/telemetry";
 import { AdminShell } from "./_components/AdminShell";
 import { CoursesTable } from "./_components/CoursesTable";
 import { ExperienceEditor } from "./_components/ExperienceEditor";
@@ -24,7 +26,7 @@ export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 // Always read live from DynamoDB so the admin never shows a cached copy.
 export const dynamic = "force-dynamic";
 
-function integrations(): Integration[] {
+function integrations(spotifyAt: string | null, uptime: Uptime | null): Integration[] {
   const env = process.env;
   return [
     {
@@ -49,28 +51,74 @@ function integrations(): Integration[] {
       label: env.RESEND_API_KEY && env.MY_EMAIL ? "Connected" : "Not set",
       detail: "Delivers contact form messages to your inbox.",
     },
-    {
-      name: "Spotify",
-      state: env.SPOTIFY_REFRESH_TOKEN ? "connected" : "missing",
-      label: env.SPOTIFY_REFRESH_TOKEN ? "Connected" : "Step 5",
-      detail: "Powers Now playing. Needs a one-time sign-in to get a refresh token.",
-    },
-    {
-      name: "Uptime monitor",
-      state: "missing",
-      label: "Step 5",
-      detail: "A scheduled Lambda that checks the site and records results in DynamoDB.",
-    },
+    spotifyCard(spotifyAt),
+    uptimeCard(uptime),
   ];
 }
 
-export default async function AdminPage() {
-  const [heroItems, expItems, courseItems, projects, hasResumeUpload] = await Promise.all([
+function spotifyCard(connectedAt: string | null): Integration {
+  if (!spotifyConfigured()) {
+    return {
+      name: "Spotify",
+      state: "missing",
+      label: "Not set up",
+      detail:
+        "Create an app at developer.spotify.com, add this site’s /api/admin/spotify/callback as a Redirect URI, then set SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET.",
+    };
+  }
+  if (!connectedAt) {
+    return {
+      name: "Spotify",
+      state: "partial",
+      label: "Not connected",
+      detail: "Keys are set. Sign in once to let the site read what you’re playing (read-only).",
+      action: { kind: "link", href: "/api/admin/spotify/login", label: "Connect Spotify" },
+    };
+  }
+  return {
+    name: "Spotify",
+    state: "connected",
+    label: "Connected",
+    detail: `Now playing is live. Connected ${connectedAt === "unknown" ? "" : relativeTime(connectedAt)}.`.trim(),
+    action: { kind: "spotify-disconnect" },
+  };
+}
+
+function uptimeCard(uptime: Uptime | null): Integration {
+  if (!uptime?.lastCheckAt) {
+    return {
+      name: "Uptime monitor",
+      state: "missing",
+      label: "Not deployed",
+      detail: "Deploy the checker in infra/uptime-checker (a scheduled Lambda). Until it reports in, the uptime card stays empty.",
+    };
+  }
+  const stale = Date.now() - Date.parse(uptime.lastCheckAt) > 20 * 60_000;
+  return {
+    name: "Uptime monitor",
+    state: stale ? "partial" : "connected",
+    label: stale ? "No recent checks" : "Running",
+    detail: `Last check ${relativeTime(uptime.lastCheckAt)}${uptime.lastCheckOk === false ? " failed" : " passed"}. ${uptime.percent.toFixed(2)}% over 90 days.`,
+  };
+}
+
+const SPOTIFY_NOTICES: Record<string, string> = {
+  connected: "Spotify is connected. Now playing will show on the site within a minute.",
+  denied: "Spotify sign-in was cancelled.",
+  "state-mismatch": "Spotify sign-in couldn’t be verified. Start again from Connect Spotify.",
+  error: "Spotify sign-in failed. Check that the Redirect URI in your Spotify app matches this site exactly.",
+};
+
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ spotify?: string }> }) {
+  const [heroItems, expItems, courseItems, projects, hasResumeUpload, spotifyAt, uptime, params] = await Promise.all([
     getItems("HERO"),
     getItems("EXPERIENCE"),
     getItems("COURSES"),
     getProjects({ includeHidden: true }),
     resumeExists().catch(() => false),
+    spotifyConnectedAt().catch(() => null),
+    getUptime(),
+    searchParams,
   ]);
 
   const hero = normalizeHero(heroItems.find((i) => i.name === HERO_NAME) ?? heroItems[0]);
@@ -93,7 +141,12 @@ export default async function AdminPage() {
         projects: <ProjectsTable projects={projects} lastCommit={lastCommit} />,
         courses: <CoursesTable courses={courses} shownOnSite={SITE.coursesShown} />,
         resume: <ResumePanel hasUpload={hasResumeUpload} />,
-        integrations: <IntegrationsPanel integrations={integrations()} />,
+        integrations: (
+          <IntegrationsPanel
+            integrations={integrations(spotifyAt, uptime)}
+            notice={params.spotify ? SPOTIFY_NOTICES[params.spotify] ?? null : null}
+          />
+        ),
       }}
     />
   );

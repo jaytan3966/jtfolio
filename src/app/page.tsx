@@ -6,30 +6,25 @@ import { ExperienceList } from "./components/site/ExperienceList";
 import { Hero } from "./components/site/Hero";
 import { ProjectList, type ProjectRow } from "./components/site/ProjectList";
 import { SiteHeader } from "./components/site/SiteHeader";
-import { Telemetry, type TelemetryData } from "./components/site/Telemetry";
+import { Telemetry } from "./components/site/Telemetry";
+import { getTelemetry, getUptime } from "@/lib/telemetry";
 
 /*
  * Rendered on the server from DynamoDB + GitHub and cached. Admin edits bust
  * the cache right away (revalidateTag in lib/db); otherwise it refreshes every
- * 5 minutes so GitHub activity shows up without a deploy.
+ * 5 minutes. The live strip starts from this snapshot and then polls
+ * /api/telemetry every minute in the browser.
  */
 export const revalidate = 300;
 
-// Filled in by step 5 (live data). Until then every tile shows "Not connected yet".
-const TELEMETRY: TelemetryData = {
-  lastCommit: null,
-  lastDeploy: null,
-  latency: null,
-  nowPlaying: null,
-  updatedAgo: null,
-};
-
 export default async function Home() {
-  const [hero, experiences, projects, courses] = await Promise.all([
+  const [hero, experiences, projects, courses, telemetry, uptime] = await Promise.all([
     getHero(),
     getExperiences(),
     getProjects(),
     getCourses(),
+    getTelemetry(),
+    getUptime(),
   ]);
 
   const now = Date.now();
@@ -59,8 +54,8 @@ export default async function Home() {
     <>
       <SiteHeader palette={palette} />
       <main>
-        <Hero hero={hero} uptime={null} />
-        <Telemetry data={TELEMETRY} />
+        <Hero hero={hero} uptime={uptime} />
+        <Telemetry initial={telemetry} />
         <ProjectList projects={projectRows} />
         <ExperienceList experiences={experiences} />
         <EducationAndContact courses={courses} offHours={hero.offHours} />
