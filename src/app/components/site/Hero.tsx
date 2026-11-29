@@ -15,17 +15,6 @@ export function Hero({ hero, uptime }: { hero: HeroContent; uptime: Uptime | nul
     >
       <div className="min-w-0 flex-[1_1_560px]">
         <div className="flex flex-wrap items-center gap-4">
-          {hero.photoUrl && (
-            // A single small avatar; next/image adds nothing here and needs remote config.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={hero.photoUrl}
-              alt={`Photo of ${SITE.name}`}
-              width={72}
-              height={72}
-              className="h-14 w-14 flex-none rounded-full border border-rule-strong object-cover sm:h-[72px] sm:w-[72px]"
-            />
-          )}
           {/* Amber only when the latest uptime check failed; this page rendering is itself a pass. */}
           {uptime?.lastCheckOk === false ? (
             <p className="inline-flex items-center gap-2.5 rounded-full border border-rule-strong py-1.5 pl-2.5 pr-3 font-mono text-[13px] font-medium text-warn-text">

@@ -8,8 +8,7 @@ const ENTITY_TYPE = "HERO";
 
 /**
  * Accepts the new fields (hook, facts, offHours) and the old `paragraphs`.
- * Only what's sent changes; null or "" clears a field. The photo is set by
- * POST /api/admin/upload with entityType "profile", not here.
+ * Only what's sent changes; null or "" clears a field.
  */
 function validate(body: unknown): Record<string, unknown> {
   const b = asBody(body);
@@ -19,11 +18,6 @@ function validate(body: unknown): Record<string, unknown> {
     offHours: optNullableString(b, "offHours"),
     paragraphs: optStringArray(b, "paragraphs"),
   };
-  // The photo can only be removed here (photoKey: null); uploads set it.
-  if (b.photoKey !== undefined) {
-    if (b.photoKey !== null) throw new FieldError("photoKey can only be cleared here; upload a photo instead");
-    fields.photoKey = null;
-  }
   if (Object.values(fields).every((v) => v === undefined)) throw new FieldError("Nothing to update");
   if (Array.isArray(fields.paragraphs) && fields.paragraphs.length === 0) {
     throw new FieldError("At least one paragraph is required");

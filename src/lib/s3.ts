@@ -39,31 +39,6 @@ export async function uploadImage(
   );
 }
 
-const PHOTO_EXTENSIONS: Record<string, string> = {
-  "image/png": "png",
-  "image/jpeg": "jpg",
-  "image/jpg": "jpg",
-  "image/webp": "webp",
-};
-
-/**
- * Uploads a new profile photo under a fresh key and returns it. A new key per
- * upload means the old photo never lingers in browser or CDN caches.
- */
-export async function uploadProfilePhoto(body: Buffer, contentType: string): Promise<string> {
-  const key = `jtfolio-profile/photo-${Date.now()}.${PHOTO_EXTENSIONS[contentType] ?? "png"}`;
-  await s3Client.send(
-    new PutObjectCommand({
-      Bucket: S3_BUCKET,
-      Key: key,
-      Body: body,
-      ContentType: contentType,
-      CacheControl: "public, max-age=31536000, immutable",
-    }),
-  );
-  return key;
-}
-
 export const RESUME_KEY = "jtfolio-resume/resume.pdf";
 
 export function resumeUrl(): string {

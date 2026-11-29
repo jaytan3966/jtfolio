@@ -168,18 +168,15 @@ export type Hero = {
   /** Small " · "-separated facts line. */
   facts: string | null;
   offHours: string | null;
-  photoUrl: string | null;
   /** The old free-form paragraphs, kept as a fallback until hook/facts are set. */
   paragraphs: string[];
 };
 
 export function normalizeHero(item: DynamoDBItem | undefined): Hero {
-  const photoKey = strOrNull(item?.photoKey);
   return {
     hook: strOrNull(item?.hook),
     facts: strOrNull(item?.facts),
     offHours: strOrNull(item?.offHours),
-    photoUrl: photoKey ? publicS3Url(photoKey) : null,
     paragraphs: strings(item?.paragraphs),
   };
 }
