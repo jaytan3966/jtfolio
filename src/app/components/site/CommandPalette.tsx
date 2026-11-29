@@ -5,6 +5,7 @@ import type { ProjectStatus } from "@/lib/content";
 import { useTheme } from "@/app/context/themecontext";
 import { SearchIcon } from "./icons";
 import { StatusDot } from "./StatusDot";
+import { usePresence } from "./usePresence";
 
 export type PaletteData = {
   sections: { id: string; label: string }[];
@@ -45,6 +46,8 @@ export function CommandPalette({
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
+  // Stays mounted briefly after closing so the fade-out can play.
+  const presence = usePresence(open, 120);
 
   // Runs after the menu closes so scrolling isn't fighting the scroll lock.
   const after = (fn: () => void) => {
@@ -147,7 +150,7 @@ export function CommandPalette({
     document.getElementById(`${listId}-${active}`)?.scrollIntoView({ block: "nearest" });
   }, [active, listId]);
 
-  if (!open) return null;
+  if (!presence.mounted) return null;
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
@@ -173,13 +176,15 @@ export function CommandPalette({
         aria-label="Close jump menu"
         tabIndex={-1}
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-scrim"
+        className={`absolute inset-0 cursor-default bg-scrim ${presence.closing ? "fade-out" : "fade-in"}`}
       />
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Jump to"
-        className="relative w-full max-w-[620px] overflow-hidden rounded-[14px] border border-rule-strong bg-card shadow-[0_24px_64px_rgba(0,0,0,0.35)]"
+        className={`relative w-full max-w-[620px] overflow-hidden rounded-[14px] border border-rule-strong bg-card shadow-[0_24px_64px_rgba(0,0,0,0.35)] ${
+          presence.closing ? "pop-out pointer-events-none" : "pop-in"
+        }`}
       >
         <div className="flex items-center gap-2.5 border-b border-rule px-4 text-faint">
           <SearchIcon className="h-[17px] w-[17px] flex-none" />

@@ -5,6 +5,7 @@ import { OPEN_PROJECT_EVENT } from "./CommandPalette";
 import { ArrowUpRightIcon, ChevronIcon } from "./icons";
 import { SectionHeading } from "./SectionHeading";
 import { STATUS_LABEL, STATUS_TEXT, StatusDot } from "./StatusDot";
+import { usePresence } from "./usePresence";
 
 export type ProjectRow = {
   repo: string;
@@ -35,6 +36,8 @@ function Demo({ project }: { project: ProjectRow }) {
 
 function Row({ project, open, onToggle }: { project: ProjectRow; open: boolean; onToggle: () => void }) {
   const panelId = useId();
+  // Kept mounted through the collapse animation, then removed (so GIFs stop loading).
+  const presence = usePresence(open, 180);
   return (
     <div id={`proj-${project.repo}`} className="scroll-mt-28 border-b border-rule">
       <button
@@ -52,7 +55,9 @@ function Row({ project, open, onToggle }: { project: ProjectRow; open: boolean; 
         </span>
         <ChevronIcon className={`h-4 w-4 flex-none text-faint transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
-      {open && (
+      {presence.mounted && (
+        <div className={presence.closing ? "panel-collapse" : "panel-expand"}>
+        <div>
         <div id={panelId} className="project-panel flex items-start gap-8 pb-6 pl-7 pr-1">
           <div className="min-w-0 max-w-[640px] flex-[1_1_360px]">
             {project.description && <p className="text-[15px] leading-relaxed text-muted">{project.description}</p>}
@@ -93,6 +98,8 @@ function Row({ project, open, onToggle }: { project: ProjectRow; open: boolean; 
           <div className="hidden min-w-[260px] flex-[0_1_400px] lg:block">
             <Demo project={project} />
           </div>
+        </div>
+        </div>
         </div>
       )}
     </div>

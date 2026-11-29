@@ -175,6 +175,49 @@ body::after {
   }
 }
 
+/* Theme switches crossfade the whole page (View Transitions API).
+   Browsers without it switch instantly, as before. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 300ms;
+  animation-timing-function: ease;
+}
+
+/* Overlays (⌘K menu, theme dropdown): quick fade, slight rise and scale. */
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+@keyframes fade-out {
+  to { opacity: 0; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+}
+@keyframes pop-out {
+  to { opacity: 0; transform: translateY(-4px) scale(0.98); }
+}
+.fade-in { animation: fade-in 150ms ease-out both; }
+.fade-out { animation: fade-out 120ms ease-in both; }
+.pop-in { animation: pop-in 150ms cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: top center; }
+.pop-out { animation: pop-out 120ms ease-in both; transform-origin: top center; }
+
+/* Expanding panels (project rows) grow to their natural height. */
+.panel-expand,
+.panel-collapse {
+  display: grid;
+}
+.panel-expand { grid-template-rows: 1fr; animation: expand-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.panel-collapse { grid-template-rows: 0fr; animation: collapse-out 180ms ease-in; }
+.panel-expand > *,
+.panel-collapse > * { min-height: 0; overflow: hidden; }
+@keyframes expand-in {
+  from { grid-template-rows: 0fr; opacity: 0; }
+}
+@keyframes collapse-out {
+  from { grid-template-rows: 1fr; opacity: 1; }
+  to { grid-template-rows: 0fr; opacity: 0; }
+}
+
 /* A live tile briefly lights up when its value changes. */
 .tile-flash {
   animation: tile-flash 1.2s ease-out;

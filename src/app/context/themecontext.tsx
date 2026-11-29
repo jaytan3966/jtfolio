@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 type ThemeContextType = {
   isDarkMode: boolean;
@@ -25,13 +26,31 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const toggleTheme = useCallback(() => {
     const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-    document.documentElement.dataset.theme = next;
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // storage can be unavailable (private mode); the toggle still works for this visit
+    const apply = () => {
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem(STORAGE_KEY, next);
+      } catch {
+        // storage can be unavailable (private mode); the toggle still works for this visit
+      }
+      // Flushed synchronously so the "after" snapshot already has the new theme.
+      flushSync(() => setIsDarkMode(next === 'dark'));
+    };
+
+    // Crossfade the whole page where the browser supports View Transitions,
+    // unless the visitor prefers reduced motion.
+    type Transition = { ready: Promise<void>; finished: Promise<void> };
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => Transition };
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (doc.startViewTransition && !reduce) {
+      const t = doc.startViewTransition(apply);
+      // Toggling again mid-fade skips the first fade (the theme still applies);
+      // that rejection is expected, so don't let it surface as an error.
+      t.ready.catch(() => {});
+      t.finished.catch(() => {});
+    } else {
+      apply();
     }
-    setIsDarkMode(next === 'dark');
   }, []);
 
   return (
