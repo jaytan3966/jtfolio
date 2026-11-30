@@ -14,7 +14,7 @@ const ORDER = GROUPS.flatMap((g) => g.themes);
  * Theme picker: the trigger shows the current theme's icon; the menu shows
  * icon tiles only (names are in tooltips and for screen readers).
  */
-export function ThemeMenu({ align = "right" }: { align?: "left" | "right" }) {
+export function ThemeMenu({ align = "right", compact = false }: { align?: "left" | "right"; compact?: boolean }) {
   const { theme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const presence = usePresence(open, 120);
@@ -67,7 +67,9 @@ export function ThemeMenu({ align = "right" }: { align?: "left" | "right" }) {
         aria-expanded={open}
         aria-label={`Theme: ${THEME_LABELS[theme]}. Change theme`}
         title={`Theme: ${THEME_LABELS[theme]}`}
-        className="group inline-flex h-11 items-center gap-1.5 rounded-[10px] border border-rule bg-card pl-1.5 pr-2 text-faint transition-colors hover:border-rule-strong hover:text-ink"
+        className={`group inline-flex h-11 items-center gap-1.5 rounded-[10px] border border-rule bg-card pl-1.5 text-faint transition-colors hover:border-rule-strong hover:text-ink ${
+          compact ? "pr-1.5" : "pr-2"
+        }`}
       >
         {/* All five are rendered; CSS shows the active one, so the first paint is right
             even before React knows the saved theme. */}
@@ -76,9 +78,11 @@ export function ThemeMenu({ align = "right" }: { align?: "left" | "right" }) {
             <ThemeIcon theme={t} size={30} />
           </span>
         ))}
-        <ChevronIcon
-          className={`nudge h-3.5 w-3.5 transition-[rotate,translate] duration-200 ${open ? "rotate-180" : "group-hover:translate-y-px"}`}
-        />
+        {!compact && (
+          <ChevronIcon
+            className={`nudge h-3.5 w-3.5 transition-[rotate,translate] duration-200 ${open ? "rotate-180" : "group-hover:translate-y-px"}`}
+          />
+        )}
       </button>
 
       {presence.mounted && (
